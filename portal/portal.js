@@ -23634,6 +23634,102 @@ async function openClientHomeVisitReport(visit) {
     getClientVisitReportMount(visit.id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+// ========================================
+// LATEST UPDATE: WHICH UPDATE, AND ITS PHOTO
+// ========================================
+// Shared with the top card (portal-home-star.js), which shows a different photo between visits.
+// One set of lookups serves both: the answer is kept for 5 seconds while the visits it came from are unchanged.
+let clientHomeLatestPick = null;            // { key, at, promise }
+
+function pickClientHomeLatestUpdate() {
+    const completed = currentVisits.filter(visit => !isClientBoardingService(visit) &&
+        (String(visit.status || "").toLowerCase() === "completed" || visit.completed_at) &&
+        String(visit.visit_date || "") <= getLocalDateString())
+        .sort((a, b) => String(b.visit_date).localeCompare(String(a.visit_date)) ||
+            (new Date(b.completed_at || 0).getTime() - new Date(a.completed_at || 0).getTime()));
+    const boarding = clientBoardingData.loaded ? clientBoardingData.latest : null;
+    const key = [currentUser?.id || "", completed.map(v => `${v.id}:${v.completed_at || ""}`).join(","),
+        boarding?.id || "", boarding?.published_at || ""].join("|");
+    if (clientHomeLatestPick && clientHomeLatestPick.key === key && Date.now() - clientHomeLatestPick.at < 5000) {
+        return clientHomeLatestPick.promise;
+    }
+    const promise = (async () => {
+        let ordinary = null;
+        if (completed.length) {
+            const result = await supabaseClient.from("visit_reports")
+                .select("id, visit_id, notes, created_at, published_at")
+                .in("visit_id", completed.map(v => v.id));
+            if (result.error) throw result.error;
+            const visit = completed.find(v => (result.data || []).some(r => Number(r.visit_id) === Number(v.id)));
+            if (visit) ordinary = { visit, report: result.data.find(r => Number(r.visit_id) === Number(visit.id)) };
+        }
+        const boardingWins = boarding && (!ordinary || new Date(boarding.published_at).getTime() >=
+            new Date(ordinary.report.published_at || ordinary.visit.completed_at || ordinary.report.created_at).getTime());
+        if (boardingWins) {
+            const path = [...(boarding.boarding_update_photos || [])].sort((a, b) => a.sort_order - b.sort_order)[0]?.storage_path || null;
+            return { kind: "boarding", boarding, path };
+        }
+        if (!ordinary) return { kind: null, path: null };
+        const { visit, report } = ordinary;
+        const [walk, photo] = await Promise.all([
+            supabaseClient.from("visit_walks").select("duration_seconds, distance_meters")
+                .eq("visit_id", visit.id).eq("status", "completed").maybeSingle(),
+            supabaseClient.from("visit_photos").select("storage_path")
+                .eq("visit_id", visit.id).eq("photo_type", "visit")
+                .order("sort_order", { ascending: true }).order("created_at", { ascending: true }).limit(1).maybeSingle()
+        ]);
+        if (walk.error) throw walk.error;
+        if (photo.error) throw photo.error;
+        return { kind: "visit", visit, report, walk: walk.data || null, path: photo.data?.storage_path || null };
+    })();
+    clientHomeLatestPick = { key, at: Date.now(), promise };
+    promise.catch(() => { if (clientHomeLatestPick?.promise === promise) clientHomeLatestPick = null; });
+    return promise;
+}
+window.pickClientHomeLatestUpdate = pickClientHomeLatestUpdate;
+
+// ========================================
+// LATEST UPDATE PHOTO (kept steady through refreshes)
+// ========================================
+const clientHomeLatestPhotoUrls = new Map();       // storage path -> { url, at }
+
+async function clientHomeLatestPhotoUrl(path) {
+    const known = clientHomeLatestPhotoUrls.get(path);
+    if (known && Date.now() - known.at < 45 * 60 * 1000) return known.url;      // signed links last an hour
+    const url = await signedClientBoardingPhoto(path);
+    if (url) clientHomeLatestPhotoUrls.set(path, { url, at: Date.now() });
+    return url;
+}
+
+function preloadClientHomeLatestPhoto(url) {
+    return new Promise(resolve => {
+        const image = new Image();
+        let settled = false;
+        const done = () => { if (!settled) { settled = true; resolve(); } };
+        image.onload = () => { if (image.decode) image.decode().catch(() => {}).then(done); else done(); };
+        image.onerror = done;
+        setTimeout(done, 8000);
+        image.src = url;
+    });
+}
+
+function showClientHomeLatestPhoto(box, path, url, title) {
+    const current = box.querySelector("img");
+    if (url && current && current.dataset.path === path) {
+        if (current.getAttribute("src") !== url) current.src = url;     // a renewed link, already downloaded
+        if (current.alt !== title) current.alt = title;
+    } else if (url) {
+        const image = document.createElement("img");
+        image.dataset.path = path;
+        image.alt = title;
+        image.src = url;
+        box.replaceChildren(image);
+    } else {
+        box.replaceChildren();
+    }
+    box.style.display = url ? "block" : "none";
+}
+
 async function renderClientHomeLatestUpdate(version) {
     const targets = ["mobile-home-latest-update", "desktop-latest-update"].map(prefix => {
         const target = {};
@@ -23645,52 +23741,28 @@ async function renderClientHomeLatestUpdate(version) {
     if (!targets.length) return;
     const userId = currentUser?.id;
     const stillCurrent = () => version === clientHomeRenderVersion && userId === currentUser?.id;
-    const completed = currentVisits.filter(visit => !isClientBoardingService(visit) &&
-        (String(visit.status || "").toLowerCase() === "completed" || visit.completed_at) &&
-        String(visit.visit_date || "") <= getLocalDateString())
-        .sort((a, b) => String(b.visit_date).localeCompare(String(a.visit_date)) ||
-            (new Date(b.completed_at || 0).getTime() - new Date(a.completed_at || 0).getTime()));
 
     try {
-        let ordinary = null;
-        if (completed.length) {
-            const result = await supabaseClient.from("visit_reports")
-                .select("id, visit_id, notes, created_at, published_at")
-                .in("visit_id", completed.map(v => v.id));
-            if (result.error) throw result.error;
-            const visit = completed.find(v => (result.data || []).some(r => Number(r.visit_id) === Number(v.id)));
-            if (visit) ordinary = { visit, report: result.data.find(r => Number(r.visit_id) === Number(visit.id)) };
-        }
-        const boarding = clientBoardingData.loaded ? clientBoardingData.latest : null;
-        const boardingWins = boarding && (!ordinary || new Date(boarding.published_at).getTime() >=
-            new Date(ordinary.report.published_at || ordinary.visit.completed_at || ordinary.report.created_at).getTime());
+        const pick = await pickClientHomeLatestUpdate();
         let title, meta, note, path, open, buttonText;
-        if (boardingWins) {
+        if (pick.kind === "boarding") {
+            const boarding = pick.boarding;
             const stay = clientBoardingData.stays.find(s => s.id === boarding.stay_id);
             title = `${stay ? getClientBoardingPetNames(stay) : "Your pet"} · Boarding Update`;
             meta = `Shared ${clientBoardingTimestamp(boarding.published_at)}`;
             note = boarding.notes || "New photos and care updates from your pet’s stay.";
-            path = [...(boarding.boarding_update_photos || [])].sort((a, b) => a.sort_order - b.sort_order)[0]?.storage_path;
+            path = pick.path;
             open = () => void openClientBoardingUpdates(boarding.stay_id);
             buttonText = "View Boarding Updates";
-        } else if (ordinary) {
-            const { visit, report } = ordinary;
-            const [walk, photo] = await Promise.all([
-                supabaseClient.from("visit_walks").select("duration_seconds, distance_meters")
-                    .eq("visit_id", visit.id).eq("status", "completed").maybeSingle(),
-                supabaseClient.from("visit_photos").select("storage_path")
-                    .eq("visit_id", visit.id).eq("photo_type", "visit")
-                    .order("sort_order", { ascending: true }).order("created_at", { ascending: true }).limit(1).maybeSingle()
-            ]);
-            if (walk.error) throw walk.error;
-            if (photo.error) throw photo.error;
+        } else if (pick.kind === "visit") {
+            const { visit, report, walk } = pick;
             const names = getPetsForVisit(visit).map(p => p.name || "Pet").join(", ") || "Your Pet";
             title = `${names} · ${visit.service_name || visit.service_type || "Visit"}`;
             meta = visit.completed_at ? `Completed ${clientBoardingTimestamp(visit.completed_at)}` :
                 `${clientBoardingDate(visit.visit_date)} · Visit Complete`;
-            const summary = walk.data ? `🐾 Walk recorded · ${(Number(walk.data.distance_meters || 0) / 1609.344).toFixed(2)} mi · ${formatClientWalkDuration(walk.data.duration_seconds)}` : "";
+            const summary = walk ? `🐾 Walk recorded · ${(Number(walk.distance_meters || 0) / 1609.344).toFixed(2)} mi · ${formatClientWalkDuration(walk.duration_seconds)}` : "";
             note = [report.notes, summary].filter(Boolean).join("\n\n") || "Your visit report is ready to view.";
-            path = photo.data?.storage_path;
+            path = pick.path;
             open = () => void openClientHomeVisitReport(visit);
             buttonText = "View Visit Report";
         } else {
@@ -23705,15 +23777,20 @@ async function renderClientHomeLatestUpdate(version) {
             return;
         }
 
-        const url = await signedClientBoardingPhoto(path);
+        // The photo already on screen stays put through a refresh (a new <img> with a newly signed
+        // link made the phone download it again, and the box was blank until it arrived).
+        const url = path ? await clientHomeLatestPhotoUrl(path) : null;
         if (!stillCurrent()) return;
+        if (url && !targets.every(target => target.photo.querySelector("img")?.getAttribute("src") === url)) {
+            await preloadClientHomeLatestPhoto(url);       // a different photo (or a renewed link) shows once it has arrived
+            if (!stillCurrent()) return;
+        }
         for (const target of targets) {
             target.title.textContent = title;
             target.meta.textContent = meta;
             target.note.textContent = note;
             target.note.style.whiteSpace = "pre-line";
-            target.photo.innerHTML = url ? `<img src="${escapeHtml(url)}" alt="${escapeHtml(title)}">` : "";
-            target.photo.style.display = url ? "block" : "none";
+            showClientHomeLatestPhoto(target.photo, path, url, title);
             target.button.innerHTML = `${escapeHtml(buttonText)} <span aria-hidden="true">→</span>`;
             target.button.onclick = open;
             target.empty.style.display = "none";

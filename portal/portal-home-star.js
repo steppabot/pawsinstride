@@ -227,15 +227,21 @@
         }
     }
 
-    // newest visit photo for this client (any visit), as the fallback background
+    // newest visit photo for this client (any visit), as the background between visits. Never the photo
+    // Latest Update shows under this card, unless it is the only photo there is.
     async function newestVisitPhoto() {
         const ids = currentVisits.filter(v => isDone(v) && !isBoarding(v))
             .sort((a, b) => String(b.visit_date).localeCompare(String(a.visit_date))).slice(0, 25).map(v => v.id);
         if (!ids.length) return null;
-        const { data, error } = await supabaseClient.from('visit_photos').select('storage_path, created_at')
-            .in('visit_id', ids).eq('photo_type', 'visit').order('created_at', { ascending: false }).limit(1);
+        const [{ data, error }, latest] = await Promise.all([
+            supabaseClient.from('visit_photos').select('storage_path, created_at')
+                .in('visit_id', ids).eq('photo_type', 'visit').order('created_at', { ascending: false }).limit(2),
+            typeof window.pickClientHomeLatestUpdate === 'function'
+                ? window.pickClientHomeLatestUpdate().catch(() => null) : Promise.resolve(null)
+        ]);
         if (error) throw error;
-        return data?.[0]?.storage_path || null;
+        const paths = (data || []).map(p => p.storage_path).filter(Boolean);
+        return paths.find(p => p !== latest?.path) || paths[0] || null;
     }
 
     async function petPhoto(pets) {

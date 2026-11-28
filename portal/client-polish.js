@@ -381,6 +381,11 @@ body.pis-cp #mobile-home-dashboard .pis-cp-latest .mobile-home-latest-update-con
 body.pis-cp #mobile-home-dashboard .pis-cp-latest .mobile-home-latest-update-heading h3 { margin: 0 !important; color: var(--cp-navy) !important; font: 700 15.500px/1.25 var(--cp-text) !important; letter-spacing: 0 !important; }
 body.pis-cp #mobile-home-dashboard .pis-cp-latest .mobile-home-latest-update-heading p { margin: 2px 0 0 !important; color: var(--cp-soft) !important; font: 600 13.500px/1.4 var(--cp-text) !important; }
 body.pis-cp #mobile-home-dashboard .pis-cp-latest .mobile-home-latest-update-photo { margin: 12px 0 0 !important; border: 0 !important; border-radius: 14px !important; overflow: hidden; }
+/* phones: a normal photo shape (4:3, was a 16:9 strip that cut heads off tall photos), a little high like the top card */
+@media (max-width: 700px) {
+    body.pis-cp #mobile-home-dashboard .pis-cp-latest .mobile-home-latest-update-photo { aspect-ratio: 4 / 3 !important; height: auto !important; }
+    body.pis-cp #mobile-home-dashboard .pis-cp-latest .mobile-home-latest-update-photo img { height: 100% !important; object-position: 50% 35%; }
+}
 body.pis-cp #mobile-home-dashboard .pis-cp-latest .mobile-home-latest-update-note { margin: 12px 0 0 !important; color: var(--cp-navy) !important; font: 500 14px/1.45 var(--cp-text) !important; }
 body.pis-cp #mobile-home-dashboard .pis-cp-latest .mobile-home-card-link { display: flex !important; align-items: center !important; justify-content: center !important; width: 100% !important; min-height: 46px !important; margin: 14px 0 0 !important; padding: 0 14px !important;
     border: 1.500px solid var(--cp-line) !important; border-radius: 14px !important; background: #fff !important; box-shadow: none !important; color: var(--cp-navy) !important; font: 600 15.500px/1 var(--cp-display) !important; text-decoration: none !important; }
