@@ -4462,6 +4462,45 @@ async function saveAdminDraftCovers(photos) {
     }
 }
 
+// A draft photo kept on this phone (IndexedDB) can still show on screen but fail to upload
+// ("Load failed"): an iPhone doesn't always let a saved photo be sent again. So each photo is
+// uploaded from a fresh copy made in memory, and if the saved copy can't be read at all, it is
+// rebuilt from its preview on screen. Null when neither works (remove the photo and add it again).
+async function freshAdminDraftPhoto(photo, dialog) {
+    try {
+        const bytes = await photo.blob.arrayBuffer();
+        if (bytes.byteLength) return new Blob([bytes], { type: "image/jpeg" });
+    } catch (error) {
+        console.warn("Draft photo could not be read, using its preview:", error?.message || error);
+    }
+    const tile = [...(dialog?.querySelectorAll(".boarding-photo-preview") || [])].find(item =>
+        item.querySelector(`[data-boarding-remove-photo="${photo.id}"], [data-sit-remove-photo="${photo.id}"]`));
+    const img = tile?.querySelector("img");
+    if (!img) return null;
+    if (!img.complete) await new Promise(done => { img.addEventListener("load", done, { once: true }); img.addEventListener("error", done, { once: true }); setTimeout(done, 4000); });
+    if (!img.naturalWidth) return null;
+    try {
+        const canvas = document.createElement("canvas");
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        canvas.getContext("2d").drawImage(img, 0, 0);
+        const blob = await new Promise(done => canvas.toBlob(done, "image/jpeg", 0.9));
+        return blob?.size ? blob : null;
+    } catch (error) {
+        console.warn("Draft photo preview could not be copied:", error?.message || error);
+        return null;
+    }
+}
+
+// A dropped connection says so in plain words (Safari's own words are "Load failed").
+function adminSendTrouble(error, fallback) {
+    const text = String(error?.message || "").trim();
+    if (!text || /^(typeerror:\s*)?(load failed|failed to fetch|networkerror|network request failed|the network connection was lost)/i.test(text)) {
+        return navigator.onLine === false ? "You're offline." : "The connection dropped while sending.";
+    }
+    return text || fallback;
+}
+
 function boardingPublishPayload(draft) {
     return {
         p_stay_id: draft.stay_id,
@@ -4478,6 +4517,7 @@ async function sendAdminBoardingUpdate(state) {
     collectAdminBoardingDraft(state);
     state.busy = true;
     updateAdminBoardingEditorControls(state);
+    let rpcSent = false;
     try {
         if (!navigator.onLine) throw new Error("You're offline. Your draft stays on this device; reconnect and send it again.");
         if (!state.draft.notes.trim() && !state.draft.photos.length &&
@@ -4493,14 +4533,18 @@ async function sendAdminBoardingUpdate(state) {
             const photo = state.draft.photos[index];
             if (photo.uploaded) continue;
             setAdminBoardingEditorMessage(state, `Uploading photo ${index + 1} of ${state.draft.photos.length}…`);
+            const body = await freshAdminDraftPhoto(photo, state.dialog);
+            if (!body) throw new Error(`Photo ${index + 1} can't be read on this phone anymore. Remove it and add it again.`);
+            photo.blob = body;
             const { error } = await supabaseClient.storage.from(VISIT_MEDIA_BUCKET)
-                .upload(photo.path, photo.blob, { contentType: "image/jpeg", cacheControl: "3600", upsert: false });
+                .upload(photo.path, body, { contentType: "image/jpeg", cacheControl: "3600", upsert: false });
             if (error && String(error.statusCode || error.status) !== "409" &&
                 !/already exists|duplicate/i.test(error.message || "")) throw error;
             photo.uploaded = true;
             await saveAdminBoardingDraft(state);
         }
         setAdminBoardingEditorMessage(state, "Saving boarding update…");
+        rpcSent = true;
         const { data, error } = await supabaseClient.rpc(
             "admin_publish_boarding_update", boardingPublishPayload(state.draft)
         );
@@ -4518,9 +4562,20 @@ async function sendAdminBoardingUpdate(state) {
         await loadAdminBoardingUpdateHistory(state);
     } catch (error) {
         console.error("Boarding update save error:", error);
-        setAdminBoardingEditorMessage(state, state.published
-            ? "Your update was saved, but the local draft could not be reset. Close and reopen this window before creating another update."
-            : `${error.message || "The update could not be sent."} Your draft is kept on this device.`);
+        const trouble = adminSendTrouble(error, "The update could not be sent.");
+        const rejected = /^[0-9A-Z]{5}$/.test(String(error?.code || "")) || /^4\d\d$/.test(String(error?.statusCode || error?.status || ""));
+        if (state.published) {
+            setAdminBoardingEditorMessage(state, "Your update was saved, but the local draft could not be reset. Close and reopen this window before creating another update.");
+        } else if (state.draft.locked && (!rpcSent || rejected)) {
+            // Nothing was saved, so the draft opens up again: change it, remove a photo, or send again.
+            state.draft.locked = false;
+            try { await saveAdminBoardingDraft(state); } catch { /* still editable here */ }
+            state.busy = false;
+            renderAdminBoardingDraftForm(state);
+            setAdminBoardingEditorMessage(state, `${trouble} Your draft is kept on this device. You can change it and send again.`);
+        } else {
+            setAdminBoardingEditorMessage(state, `${trouble} Your draft is kept on this device. Tap Retry Send.`);
+        }
     } finally {
         state.busy = false;
         updateAdminBoardingEditorControls(state);
@@ -4552,6 +4607,11 @@ async function openAdminBoardingEditor(visitId, date) {
         if (check.data?.published_at) {
             state.draft = newAdminBoardingDraft(state);
             await saveAdminBoardingDraft(state);
+        } else if (!check.data) {
+            // The database never got it: open the draft up again (same request, so a send stays single).
+            state.draft.locked = false;
+            state.resumed = true;
+            await saveAdminBoardingDraft(state);
         }
     }
 
@@ -4571,6 +4631,7 @@ async function openAdminBoardingEditor(visitId, date) {
     document.body.appendChild(dialog);
     adminBoardingEditor = state;
     renderAdminBoardingDraftForm(state);
+    if (state.resumed) setAdminBoardingEditorMessage(state, "Your last send didn't finish. Check this update and send it again.");
     dialog.addEventListener("cancel", event => { event.preventDefault(); void closeAdminBoardingEditor(state); });
     dialog.querySelector("[data-boarding-close]").addEventListener("click", () => void closeAdminBoardingEditor(state));
     dialog.querySelector("[data-boarding-compose]").addEventListener("submit", event => {

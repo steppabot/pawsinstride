@@ -393,8 +393,12 @@
                 if (photo.uploaded) continue;
                 state.busyLabel = `Uploading Photo ${i + 1} of ${state.draft.photos.length}…`;
                 controls(state);
+                // a fresh copy in memory: a photo kept on the phone can show but fail to upload (admin.js)
+                const body = typeof freshAdminDraftPhoto === 'function' ? await freshAdminDraftPhoto(photo, state.dialog) : photo.blob;
+                if (!body) throw new Error(`Photo ${i + 1} can't be read on this phone anymore. Remove it and add it again.`);
+                photo.blob = body;
                 const { error } = await supabaseClient.storage.from(VISIT_MEDIA_BUCKET)
-                    .upload(photo.path, photo.blob, { contentType: 'image/jpeg', cacheControl: '3600', upsert: false });
+                    .upload(photo.path, body, { contentType: 'image/jpeg', cacheControl: '3600', upsert: false });
                 if (error && String(error.statusCode || error.status) !== '409' && !/already exists|duplicate/i.test(error.message || '')) throw error;
                 photo.uploaded = true;
                 await save(state);
@@ -428,7 +432,7 @@
 
         } catch (error) {
             console.error('Sit update save error:', error);
-            const text = error?.message || 'The update could not be sent.';
+            const text = typeof adminSendTrouble === 'function' ? adminSendTrouble(error, 'The update could not be sent.') : (error?.message || 'The update could not be sent.');
 
             if (published) {
                 msg(state, 'Your update was sent, but the local draft could not be reset. Close and reopen this window before the next update.');
