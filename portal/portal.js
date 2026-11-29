@@ -1361,6 +1361,12 @@ if (loginForm) {
                     .trim()
                     .toLowerCase();
 
+            // a new sign-in starts on Home: "pick up where you left off" is only for reopening the app
+            // while still signed in, not for coming back after Log Out
+            for (const key of ["pis-client-last-view", "pis-admin-last-view"]) {
+                try { localStorage.removeItem(key); } catch (e) { /* storage unavailable */ }
+            }
+
             // iPhone app: offer Face ID for next time (native-faceid.js)
             try {
                 await window.PisFaceId?.afterPasswordLogin?.({ email, password });
@@ -21714,6 +21720,9 @@ function confirmClientLogout() {
 }
 
 async function logoutClientNow() {
+
+    // stop remembering this screen: after Log Out the next sign-in starts on Home
+    clientViewReady = false;
 
 // Don't leave this account's saved copy on a shared device.
     clearClientFastStart();
