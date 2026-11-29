@@ -550,6 +550,59 @@
  }
 
  // ---------- 3. Put the real card into the popup ----------
+ // What the open visit was built from. When the schedule redraws and the visit comes out the same, the popup
+ // is left as it is: rebuilding the button under a finger loses the tap on iPhone (Start Boarding Walk "did
+ // nothing" right after opening from Home, while data was still arriving).
+ let mountedSig = '';
+ const LIVE_BITS = '[data-pis-since], [data-pis-miles], [id^="admin-walk-duration-"], [id^="admin-walk-distance-"], .pis-live-timer';
+ // The schedule's own entry for the open visit (a boarding pickup day is an entry of its own).
+ function freshEntry(visit) {
+  try {
+   const day = typeof selectedAdminDate !== 'undefined' ? selectedAdminDate : null;
+   const same = e => Number(e.id) === Number(visit.id) && Boolean(e.boarding_pickup_display_only) === Boolean(focusedIsPickup);
+   const entries = typeof getAdminCalendarEntries === 'function' ? getAdminCalendarEntries() : [];
+   return entries.find(e => same(e) && e.visit_date === day) || entries.find(same) || visit;
+  } catch { return visit; }
+ }
+ // The visit as the schedule would draw it now, before other scripts dress the card up.
+ function freshCard(visit) {
+  let html = '';
+  try {
+   const entry = freshEntry(visit);
+   html = isBoarding(visit) && typeof buildAdminBoardingCard === 'function' ? buildAdminBoardingCard(entry)
+    : typeof buildAdminServiceCard === 'function' ? buildAdminServiceCard(entry) : '';
+  } catch { return null; }
+  const tpl = document.createElement('template');
+  tpl.innerHTML = html;
+  return tpl.content.querySelector('.admin-service-card');
+ }
+ function strip(card) {
+  const copy = card.cloneNode(true);
+  copy.querySelectorAll(':scope > .pis-row, .vfm-open-visit-button').forEach(el => el.remove());
+  copy.querySelectorAll(LIVE_BITS).forEach(el => { el.textContent = ''; });   // ticking numbers update themselves
+  return copy;
+ }
+ const wordsOf = card => (card ? strip(card).textContent : '').replace(/\s+/g, ' ').trim();
+ function freshSig(visit) {
+  const card = visit && freshCard(visit);
+  if (!card) return '';
+  let extra = '';
+  try {
+   extra = JSON.stringify([visit, clientOf(visit), addressLinesOf(visit), petNamesOf(visit),
+    window.buildAdminSitUpdateButton?.(visit)?.outerHTML || '', window.pisTeam?.isEmployee?.() || false]);
+  } catch { return ''; }
+  return `${focusedIsPickup ? 'pickup' : 'visit'}\n${strip(card).outerHTML}\n${extra}`;
+ }
+
+ // After a redraw: true when the open visit is unchanged and was left on screen as it is.
+ function keepMounted() {
+  const visit = findVisit(focusedVisitId);
+  if (!visit || !mountedSig || !body.querySelector('.admin-service-card')) return false;
+  if (freshSig(visit) !== mountedSig) return false;
+  findListCard(visit.id, focusedIsPickup)?.remove();   // the open visit is never shown in the list as well
+  return true;
+ }
+
  function mountCard() {
   const visit = findVisit(focusedVisitId);
   if (!visit) return;
@@ -574,6 +627,9 @@
   delete modal.dataset.report;
   const card = body.querySelector('.admin-service-card');
   card?.querySelectorAll('.vfm-open-visit-button').forEach(button => button.remove());
+  // what it was built from; if the card on screen says something else, the next redraw rebuilds it
+  mountedSig = card ? freshSig(visit) : '';
+  if (card && mountedSig && wordsOf(card) !== wordsOf(freshCard(visit))) mountedSig = '';
   if (card) decoratePopup(visit, card);
   updateHeader();
  }
@@ -831,6 +887,7 @@
   const visitId = focusedVisitId;
 
   focusedVisitId = null;
+  mountedSig = '';
   reportModeActive = null;
   body.classList.remove('vfm-report-mode');
   delete modal.dataset.report;
@@ -926,6 +983,8 @@
 
  // swipe back from the left edge closes the visit the same way the X does (native-motion.js)
  window.pisCloseVisit = () => requestClose();
+ // open a visit straight away (Boarding Now on Home): pickup = true for a boarding pickup day
+ window.pisOpenVisit = (visitId, pickup = null) => openFocus(visitId, pickup === null ? null : Boolean(pickup));
 
  // ---------- 6. Hook into the portal (after admin.js has loaded) ----------
  function wrapAsync(name, before, after) {
@@ -1127,10 +1186,12 @@
   const originalRender = window.renderAdminDayServices;
   if (typeof originalRender === 'function') {
    window.renderAdminDayServices = function (...args) {
-    if (focusedVisitId && body) body.replaceChildren();   // avoid duplicate IDs
+    // the open visit stays on screen while the list redraws; it's rebuilt only if it changed (keepMounted)
+    const keep = Boolean(focusedVisitId && body && mountedSig && body.querySelector('.admin-service-card'));
+    if (focusedVisitId && body && !keep) body.replaceChildren();   // avoid duplicate IDs
     const result = originalRender.apply(this, args);
     try {
-     if (focusedVisitId) { mountCard(); tick(); }
+     if (focusedVisitId) { if (!(keep && keepMounted())) mountCard(); tick(); }
      compactSchedule();
     } catch (e) { console.error('Visit focus render', e); }
     return result;

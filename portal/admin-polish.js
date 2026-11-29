@@ -778,12 +778,16 @@
         const day = todayKey();
         return stays.map(stay => {
             const nights = visits.filter(visit => stay.booking_group_id && visit.booking_group_id === stay.booking_group_id);
-            const visit = nights.find(v => v.visit_date === day) || nights.find(v => Number(v.id) === Number(stay.primary_visit_id)) || nights[0] || null;
+            const tonight = nights.find(v => v.visit_date === day);
+            const visit = tonight || nights.find(v => Number(v.id) === Number(stay.primary_visit_id)) || nights[0] || null;
             if (!visit) return null;
+            // pickup day has no night of its own: open today's pickup (End Boarding, today's walks)
+            const pickup = !tonight && String(stay.pickup_date || '').slice(0, 10) === day;
             const petIds = new Set(links.filter(link => nights.some(v => Number(v.id) === Number(link.visit_id))).map(link => Number(link.pet_id)));
             const names = pets.filter(pet => petIds.has(Number(pet.id))).map(pet => pet.name).filter(Boolean);
             const client = profiles.find(profile => String(profile.id) === String(stay.client_id));
-            return { visitId: visit.id, pets: names.join(', '), client: client?.full_name || client?.email || 'Client', until: shortDay(stay.pickup_date) };
+            return { visitId: pickup ? (stay.primary_visit_id || visit.id) : visit.id, date: pickup ? day : visit.visit_date, pickup,
+                pets: names.join(', '), client: client?.full_name || client?.email || 'Client', until: shortDay(stay.pickup_date) };
         }).filter(Boolean);
     }
     let boardingKey = '';
@@ -793,7 +797,7 @@
         const key = JSON.stringify(rows);
         if (key !== boardingKey) {
             boardingKey = key;
-            boardingBox.innerHTML = rows.map(row => `<button type="button" data-boarding-now="${esc(String(row.visitId))}" aria-label="Open ${esc(row.client)}'s boarding stay">
+            boardingBox.innerHTML = rows.map(row => `<button type="button" data-boarding-now="${esc(String(row.visitId))}" data-boarding-now-date="${esc(String(row.date || ''))}" data-boarding-now-pickup="${row.pickup ? '1' : ''}" aria-label="Open ${esc(row.client)}'s boarding stay">
                 <span class="pis-bn-icon" aria-hidden="true">${svg(ICON.moon, 22, 2)}</span>
                 <span class="pis-bn-text"><strong>${esc(row.pets || row.client)}</strong><span>${esc(row.pets ? row.client : 'Boarding with us')}</span></span>
                 ${row.until ? `<span class="pis-bn-until">Until ${esc(row.until)}</span>` : ''}
@@ -802,7 +806,21 @@
         }
         boardingBox.hidden = boardingLabel.hidden = rows.length === 0;
     }
-    function openVisit(visitId) {
+    function openVisit(visitId, date = '', pickup = false) {
+        // Straight into the visit on its day, the same way a tap in the schedule opens it: no scrolling the
+        // list underneath and no waiting for it (the visit's buttons are ready for the first tap).
+        try {
+            const visit = typeof allVisits !== 'undefined' ? allVisits.find(item => String(item.id) === String(visitId)) : null;
+            const day = String(date || visit?.visit_date || '').slice(0, 10);
+            if (visit && day && typeof window.pisOpenVisit === 'function' && typeof parseLocalDate === 'function') {
+                const shown = parseLocalDate(day);
+                selectedAdminDate = day;
+                adminCalendarYear = shown.getFullYear();
+                adminCalendarMonth = shown.getMonth();
+                showAdminAppScreen('schedule');
+                if (window.pisOpenVisit(visit.id, pickup)) return;
+            }
+        } catch (error) { console.warn('Open visit:', error); }
         try { if (typeof openAdminRouteVisitInSchedule === 'function') openAdminRouteVisitInSchedule(visitId); else return; } catch (error) { console.warn('Open visit:', error); return; }
         let tries = 0;
         const tryOpen = () => {
@@ -816,7 +834,7 @@
     }
     document.addEventListener('click', event => {
         const row = event.target.closest?.('[data-boarding-now]');
-        if (row) openVisit(row.dataset.boardingNow);
+        if (row) openVisit(row.dataset.boardingNow, row.dataset.boardingNowDate, row.dataset.boardingNowPickup === '1');
     });
 
     // ========================================

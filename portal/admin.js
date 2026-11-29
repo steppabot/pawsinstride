@@ -3832,6 +3832,8 @@ function buildAdminBoardingCard(visit) {
 // ========================================
 
 const adminBoardingWalkMessages = new Map();
+// The stay whose walk is starting right now: its button says "Starting Walk..." (GPS and the server can take a few seconds).
+let adminBoardingWalkStarting = null;
 
 function getAdminBoardingWalks(stayId) {
     return allVisitWalks.filter(walk => walk.boarding_stay_id === stayId)
@@ -3882,7 +3884,8 @@ function buildAdminBoardingWalkPanel(stay, date) {
             ${messageHtml}
         </section>`;
     } else if (stay.status === "active" && today) {
-        startControl = button("start", "Start Boarding Walk", null, !navigator.onLine);
+        const starting = adminBoardingWalkStarting === stay.id;
+        startControl = button("start", starting ? "Starting Walk..." : "Start Boarding Walk", null, starting || !navigator.onLine);
     }
     const heading = today ? "Today's Walks" : `Walks on ${formatAdminBoardingDate(date)}`;
     const rows = completed.map((walk, index) => `<div class="boarding-walk-row">
@@ -4062,6 +4065,8 @@ async function handleAdminBoardingWalkAction(button) {
         if (action === "refresh") { await refreshAdminBoardingWalks(stayId); return; }
         if (action === "start") {
             if (!await confirmAdminBoardingAction("walk-start", visit, stay)) return;
+            adminBoardingWalkStarting = stayId;
+            if (button.isConnected) button.textContent = "Starting Walk...";
             await startAdminBoardingWalk(stay);
             adminBoardingWalkMessages.set(stayId, "Walk started. Keep this page open while tracking.");
             return;
@@ -4089,8 +4094,12 @@ async function handleAdminBoardingWalkAction(button) {
         }
     } catch (error) {
         console.error("Boarding walk error:", error);
-        adminBoardingWalkMessages.set(stayId, error?.message || "The walk could not be updated. Try again.");
+        const message = error?.message || "The walk could not be updated. Try again.";
+        adminBoardingWalkMessages.set(stayId, message);
+        // the walk panel's message can be below what's on screen: show it at the top too
+        try { window.pisNotice?.(message, "error"); } catch (noticeError) { /* the panel message is still there */ }
     } finally {
+        adminBoardingWalkStarting = null;
         adminVisitActionBusy = false;
         // If the schedule redrew while this was busy, its buttons were drawn switched off: redraw them on.
         if (!preserveRoute || !button.isConnected) renderAdminDayServices();
