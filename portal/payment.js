@@ -5230,5 +5230,13 @@ async function initializeCheckoutPage() {
 
 document.addEventListener(
     "DOMContentLoaded",
-    initializeCheckoutPage
+    async () => {
+        try {
+            await initializeCheckoutPage();
+        }
+        finally {
+            // checkout-polish.js shows the page once the ways to pay are ready too
+            window.PisCheckoutReveal?.startDone();
+        }
+    }
 );

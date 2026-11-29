@@ -1,0 +1,13 @@
+/* ========================================
+   THE APP'S FONTS
+   ========================================
+   Kept in the app itself (assets/fonts), not downloaded from Google each time, so text
+   shows in its real font straight away and never switches font after it appears.
+   Roboto: SIL Open Font License 1.1 (assets/fonts/ROBOTO-LICENSE.txt).
+   Fredoka: SIL Open Font License 1.1 (assets/fonts/FREDOKA-LICENSE.txt). */
+@font-face { font-family: "Roboto"; font-style: normal; font-weight: 400; font-display: swap; src: url("assets/fonts/roboto-400.woff2") format("woff2"); }
+@font-face { font-family: "Roboto"; font-style: normal; font-weight: 500; font-display: swap; src: url("assets/fonts/roboto-500.woff2") format("woff2"); }
+@font-face { font-family: "Roboto"; font-style: normal; font-weight: 600; font-display: swap; src: url("assets/fonts/roboto-600.woff2") format("woff2"); }
+@font-face { font-family: "Roboto"; font-style: normal; font-weight: 700; font-display: swap; src: url("assets/fonts/roboto-700.woff2") format("woff2"); }
+@font-face { font-family: "Roboto"; font-style: normal; font-weight: 800; font-display: swap; src: url("assets/fonts/roboto-800.woff2") format("woff2"); }
+@font-face { font-family: "Fredoka"; font-style: normal; font-weight: 600; font-display: swap; src: url("assets/fonts/fredoka-600.woff2") format("woff2"); }

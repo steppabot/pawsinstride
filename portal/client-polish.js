@@ -2090,6 +2090,44 @@ body.pis-cp-pv-on .client-report-lightbox-close { width: 44px !important; height
         try { monthDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date()).slice(5); } catch (error) { monthDay = app.today().slice(5); }
         return app.pets().filter(pet => String(pet?.birthday || '').slice(5, 10) === monthDay).map(pet => lower(pet.name));
     }
+    // Pet faces are kept on this phone as small pictures, so the row opens with them straight away
+    // (no empty circle filling in a second later). A new photo is shown only once it has loaded.
+    const SAVED_FACES = 'pis-cp-faces';
+    let packDrawn = false;          // drawn with every face in place (the opening waits for this)
+    function keptFaces() {
+        const kept = saved.get(SAVED_FACES);
+        return kept?.uid && kept.uid === app.uid() && kept.faces && typeof kept.faces === 'object' ? kept.faces : {};
+    }
+    function loadPicture(src, ms = 4000) {
+        return new Promise(resolve => {
+            const img = new Image();
+            let over = false;
+            const end = ok => { if (!over) { over = true; resolve(ok); } };
+            img.onload = () => { Promise.resolve(img.decode ? img.decode() : null).catch(() => null).then(() => end(true)); };
+            img.onerror = () => end(false);
+            setTimeout(() => end(img.complete && img.naturalWidth > 0), ms);
+            img.src = src;
+        });
+    }
+    async function keepFace(pet, url) {
+        try {
+            const blob = await (await fetch(url)).blob();
+            const bitmap = await createImageBitmap(blob);
+            const scale = Math.min(1, 192 / Math.max(bitmap.width, bitmap.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+            canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+            canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+            if (bitmap.close) bitmap.close();
+            const data = canvas.toDataURL('image/jpeg', 0.82);
+            if (!/^data:image\/jpeg/.test(data)) return;
+            const faces = keptFaces();
+            faces[pet.id] = { path: pet.photo_path, data };
+            const ids = new Set(app.pets().map(item => String(item.id)));
+            for (const id of Object.keys(faces)) if (!ids.has(String(id))) delete faces[id];
+            saved.set(SAVED_FACES, { uid: app.uid(), faces });
+        } catch (error) { /* made again next time */ }
+    }
     let packKey = null;
     async function drawPack() {
         if (!pack) return;
@@ -2101,17 +2139,26 @@ body.pis-cp-pv-on .client-report-lightbox-close { width: 44px !important; height
         // nothing until the pets have loaded once (so "Add Pet" never shows alone for a moment at start-up)
         const loaded = pets.length > 0 || Boolean(String(document.getElementById('pet-info')?.textContent || '').trim());
         if (!app.uid() || !loaded) { pack.innerHTML = ''; packKey = null; return; }
+        const faces = keptFaces();
         const urls = await Promise.all(pets.map(async pet => {
-            if (!pet.photo_path || typeof getPetDisplayUrl !== 'function') return '';
+            if (!pet.photo_path) return '';
+            const kept = faces[pet.id];
+            if (kept?.path === pet.photo_path && kept.data) return kept.data;
+            if (typeof getPetDisplayUrl !== 'function') return '';
             try {
                 const url = await getPetDisplayUrl(pet);
-                return url && !/default-pet-avatar/.test(url) ? url : '';
+                if (!url || /default-pet-avatar/.test(url)) return '';
+                if (!(await loadPicture(url))) return '';
+                void keepFace(pet, url);
+                return url;
             } catch (error) { return ''; }
         }));
         if (key !== packKey) return;          // the pets changed while the photos were loading
         pack.innerHTML = pets.map((pet, i) => `<button type="button" class="pis-cp-pet${cakes.includes(lower(pet.name)) ? ' is-bday' : ''}" data-cp-pet="${esc(pet.id)}" aria-label="${esc(`Open ${pet.name || 'Pet'}`)}">` +
             `<span class="pis-cp-face">${urls[i] ? `<img src="${esc(urls[i])}" alt="">` : ICON.pawBig}</span><span>${esc(pet.name || 'Pet')}</span></button>`).join('') +
             `<button type="button" class="pis-cp-pet pis-cp-pet-add" data-cp-add-pet><span class="pis-cp-face">${ICON.add}</span><span>Add Pet</span></button>`;
+        await Promise.all([...pack.querySelectorAll('img')].map(img => (img.decode ? img.decode().catch(() => null) : null)));
+        if (key === packKey) packDrawn = true;
     }
 
     // ---------- "<Month> With Us" ----------
@@ -2302,6 +2349,43 @@ body.pis-cp-pv-on .client-report-lightbox-close { width: 44px !important; height
         void drawMonth();
     }
     try { homeReady = setUpHome(); } catch (error) { console.warn('Home new look:', error?.message || error); homeReady = false; }
+
+    // ---------- Home is complete ----------
+    // Its content is on screen, the Home card has its photo (portal-home-star.js) and the pets row is drawn with every
+    // face in place. The opening's white cover (dashboard.html) waits for this; so does the intro video (portal.js), which
+    // asks for { fresh: true }: behind the video there's time to let the Home card finish its fresh copy too.
+    const homeComplete = {};
+    window.PisHomeReady = (options = {}) => { const fresh = Boolean(options.fresh); return homeComplete[fresh] || (homeComplete[fresh] = new Promise(resolve => {
+        const begun = Date.now();
+        let star = null;
+        let starDone = false;
+        const look = () => {
+            if (!star) {
+                star = window.PisHomeStar?.whenReady?.() || null;
+                if (star) star.then(() => { starDone = true; }, () => { starDone = true; });
+                else if (Date.now() - begun > 1000) starDone = true;
+            }
+            // the saved Home card is already up with its photo: that's complete (its fresh copy can follow)
+            const card = document.querySelector('#pis-star .pis-star-card');
+            const cardPhoto = card?.querySelector('.pis-star-photo');
+            if (!fresh && !starDone && card && (!cardPhoto || (cardPhoto.complete && cardPhoto.naturalWidth > 0 && !cardPhoto.classList.contains('is-loading')))) starDone = true;
+            const content = document.getElementById('dashboard-content');
+            const shown = Boolean(content && content.style.display !== 'none');
+            if ((shown && starDone && (!pack || !homeReady || packDrawn)) || Date.now() - begun > 15000) { resolve(); return; }
+            setTimeout(look, 40);
+        };
+        look();
+    })); };
+    (function liftCover() {
+        const root = document.documentElement;
+        if (!root.classList.contains('pis-launch-cover')) return;
+        const lift = () => {
+            if (!root.classList.contains('pis-launch-cover')) return;
+            root.classList.add('pis-launch-out');
+            setTimeout(() => root.classList.remove('pis-launch-cover', 'pis-launch-out'), 220);
+        };
+        Promise.race([window.PisHomeReady(), new Promise(done => setTimeout(done, 2500))]).then(lift, lift);
+    })();
 
     // =====================================================================
     // PART 3: SERVICES
@@ -3442,7 +3526,7 @@ body.pis-cp-pv-on .client-report-lightbox-close { width: 44px !important; height
         const wait = document.createElement('div');
         wait.className = 'pis-cp-wait';
         wait.setAttribute('role', 'status');
-        wait.innerHTML = '<i aria-hidden="true"></i><span>Getting Your Booking Ready</span>';
+        wait.innerHTML = `<span class="pis-paw-trail" aria-hidden="true"><svg class="pis-paw" viewBox="0 0 100 100"><path d="M50 50C34 50 21 64 21 77c0 10 9 15 18 13 5-1 7-3 11-3s6 2 11 3c9 2 18-3 18-13 0-13-13-27-29-27Z"/><ellipse cx="22" cy="42" rx="9" ry="12" transform="rotate(-22 22 42)"/><ellipse cx="39" cy="24" rx="9.5" ry="12.5" transform="rotate(-7 39 24)"/><ellipse cx="61" cy="24" rx="9.5" ry="12.5" transform="rotate(7 61 24)"/><ellipse cx="78" cy="42" rx="9" ry="12" transform="rotate(22 78 42)"/></svg><svg class="pis-paw" viewBox="0 0 100 100"><path d="M50 50C34 50 21 64 21 77c0 10 9 15 18 13 5-1 7-3 11-3s6 2 11 3c9 2 18-3 18-13 0-13-13-27-29-27Z"/><ellipse cx="22" cy="42" rx="9" ry="12" transform="rotate(-22 22 42)"/><ellipse cx="39" cy="24" rx="9.5" ry="12.5" transform="rotate(-7 39 24)"/><ellipse cx="61" cy="24" rx="9.5" ry="12.5" transform="rotate(7 61 24)"/><ellipse cx="78" cy="42" rx="9" ry="12" transform="rotate(22 78 42)"/></svg><svg class="pis-paw" viewBox="0 0 100 100"><path d="M50 50C34 50 21 64 21 77c0 10 9 15 18 13 5-1 7-3 11-3s6 2 11 3c9 2 18-3 18-13 0-13-13-27-29-27Z"/><ellipse cx="22" cy="42" rx="9" ry="12" transform="rotate(-22 22 42)"/><ellipse cx="39" cy="24" rx="9.5" ry="12.5" transform="rotate(-7 39 24)"/><ellipse cx="61" cy="24" rx="9.5" ry="12.5" transform="rotate(7 61 24)"/><ellipse cx="78" cy="42" rx="9" ry="12" transform="rotate(22 78 42)"/></svg><svg class="pis-paw" viewBox="0 0 100 100"><path d="M50 50C34 50 21 64 21 77c0 10 9 15 18 13 5-1 7-3 11-3s6 2 11 3c9 2 18-3 18-13 0-13-13-27-29-27Z"/><ellipse cx="22" cy="42" rx="9" ry="12" transform="rotate(-22 22 42)"/><ellipse cx="39" cy="24" rx="9.5" ry="12.5" transform="rotate(-7 39 24)"/><ellipse cx="61" cy="24" rx="9.5" ry="12.5" transform="rotate(7 61 24)"/><ellipse cx="78" cy="42" rx="9" ry="12" transform="rotate(22 78 42)"/></svg></span><span>Getting Your Booking Ready</span>`;
         content.prepend(wait);
         document.body.classList.add('pis-cp-editback');
         let watch = null;

@@ -4,6 +4,9 @@
 <head>
 
     <meta charset="UTF-8">
+    <!-- Draw the page once, finished (page-ready.js): nothing of an older look first -->
+    <script src="page-ready.js" data-bg="#EEF6FB"></script>
+    <link rel="stylesheet" href="fonts.css">
 
     <meta
         name="viewport"
@@ -59,6 +62,19 @@
         href="/portal/manifest.webmanifest"
     >
     
+    <!-- One paw loader, then the booking and every way to pay appear together (checkout-polish.js) -->
+    <link rel="stylesheet" href="./paw-loader.css">
+    <script>
+        document.documentElement.classList.add("pis-checkout-wait");
+        // never leave it waiting (checkout-polish.js normally shows it much sooner)
+        setTimeout(function () {
+            var root = document.documentElement;
+            if (root.classList.contains("pis-checkout-wait")) {
+                root.classList.remove("pis-checkout-wait");
+                root.classList.add("pis-checkout-shown");
+            }
+        }, 9000);
+    </script>
 </head>
 
 
@@ -91,7 +107,7 @@
             >
         
                 <img
-                    src="/portal/assets/paws-in-stride-logo.png"
+                    src="/portal/assets/pis-logo-orange.png"
                     alt="Paws in Stride"
                     class="payment-header-logo"
                 >
@@ -147,6 +163,11 @@
         <div
             class="payment-layout"
         >
+
+            <div class="pis-paw-loader pis-checkout-loader" role="status">
+                <span class="pis-paw-trail" aria-hidden="true"><svg class="pis-paw" viewBox="0 0 100 100"><path d="M50 50C34 50 21 64 21 77c0 10 9 15 18 13 5-1 7-3 11-3s6 2 11 3c9 2 18-3 18-13 0-13-13-27-29-27Z"/><ellipse cx="22" cy="42" rx="9" ry="12" transform="rotate(-22 22 42)"/><ellipse cx="39" cy="24" rx="9.5" ry="12.5" transform="rotate(-7 39 24)"/><ellipse cx="61" cy="24" rx="9.5" ry="12.5" transform="rotate(7 61 24)"/><ellipse cx="78" cy="42" rx="9" ry="12" transform="rotate(22 78 42)"/></svg><svg class="pis-paw" viewBox="0 0 100 100"><path d="M50 50C34 50 21 64 21 77c0 10 9 15 18 13 5-1 7-3 11-3s6 2 11 3c9 2 18-3 18-13 0-13-13-27-29-27Z"/><ellipse cx="22" cy="42" rx="9" ry="12" transform="rotate(-22 22 42)"/><ellipse cx="39" cy="24" rx="9.5" ry="12.5" transform="rotate(-7 39 24)"/><ellipse cx="61" cy="24" rx="9.5" ry="12.5" transform="rotate(7 61 24)"/><ellipse cx="78" cy="42" rx="9" ry="12" transform="rotate(22 78 42)"/></svg><svg class="pis-paw" viewBox="0 0 100 100"><path d="M50 50C34 50 21 64 21 77c0 10 9 15 18 13 5-1 7-3 11-3s6 2 11 3c9 2 18-3 18-13 0-13-13-27-29-27Z"/><ellipse cx="22" cy="42" rx="9" ry="12" transform="rotate(-22 22 42)"/><ellipse cx="39" cy="24" rx="9.5" ry="12.5" transform="rotate(-7 39 24)"/><ellipse cx="61" cy="24" rx="9.5" ry="12.5" transform="rotate(7 61 24)"/><ellipse cx="78" cy="42" rx="9" ry="12" transform="rotate(22 78 42)"/></svg><svg class="pis-paw" viewBox="0 0 100 100"><path d="M50 50C34 50 21 64 21 77c0 10 9 15 18 13 5-1 7-3 11-3s6 2 11 3c9 2 18-3 18-13 0-13-13-27-29-27Z"/><ellipse cx="22" cy="42" rx="9" ry="12" transform="rotate(-22 22 42)"/><ellipse cx="39" cy="24" rx="9.5" ry="12.5" transform="rotate(-7 39 24)"/><ellipse cx="61" cy="24" rx="9.5" ry="12.5" transform="rotate(7 61 24)"/><ellipse cx="78" cy="42" rx="9" ry="12" transform="rotate(22 78 42)"/></svg></span>
+                <span class="pis-paw-label">Loading Your Booking</span>
+            </div>
 
 
             <!-- ========================================

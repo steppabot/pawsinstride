@@ -4,6 +4,8 @@
     <head>
 
         <meta charset="UTF-8">
+        <!-- Draw the page once, finished (page-ready.js): nothing of an older look first -->
+        <script src="page-ready.js" data-bg="#F8FCFE"></script>
 
         <meta
             name="viewport"
@@ -18,21 +20,10 @@
              PAWS IN STRIDE APP FONT
              ======================================== -->
 
-        <link
-            rel="preconnect"
-            href="https://fonts.googleapis.com"
-        >
 
-        <link
-            rel="preconnect"
-            href="https://fonts.gstatic.com"
-            crossorigin
-        >
 
-        <link
-            href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800&display=swap"
-            rel="stylesheet"
-        >
+        <!-- the app's own fonts (no download from Google) -->
+        <link rel="stylesheet" href="fonts.css">
 
 
         <!-- ========================================
@@ -66,6 +57,9 @@
                     var last = Number(localStorage.getItem("pis-admin-last-active")) || 0;
                     if (last && Date.now() - last < 3 * 60 * 60 * 1000) {
                         document.documentElement.classList.add("pis-skip-intro");
+                    } else {
+                        // the intro plays: the plain screen before the page draws is its blue (page-ready.js)
+                        document.documentElement.style.setProperty("--pis-boot-bg", "#43A6FC");
                     }
                 } catch (e) { /* nothing saved */ }
             })();

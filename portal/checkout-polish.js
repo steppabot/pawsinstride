@@ -253,3 +253,58 @@ body.pis-ck .booking-success-reference span { display: block; }
     new MutationObserver(later).observe(document.body, { childList: true, subtree: true });
     later();
 })();
+
+// ========================================
+// ONE LOADER, THEN EVERYTHING AT ONCE
+// ========================================
+// The page shows the paw loader (payment.html) while the booking loads and each way to pay
+// (Apple Pay, PayPal, Venmo, Google Pay, the card form) gets ready, then shows all of it
+// together, instead of each piece popping in on its own. Ready means: the page finished
+// starting (payment.js) and, when there's something to pay, the payment options have
+// finished setting up with PayPal's tools loaded. Never more than 8 seconds.
+(() => {
+    const root = document.documentElement;
+    if (!root.classList.contains('pis-checkout-wait')) return;
+    let started = false;
+    let methodsDone = false;
+    let flying = 0;
+    const peek = read => { try { return read(); } catch (error) { return undefined; } };
+    function show() {
+        if (!root.classList.contains('pis-checkout-wait')) return;
+        root.classList.remove('pis-checkout-wait');
+        root.classList.add('pis-checkout-shown');
+        const loader = document.querySelector('.pis-checkout-loader');
+        if (loader) loader.hidden = true;
+    }
+    function needsMethods() {
+        const loaded = peek(() => pageLoaded) === true;
+        const expired = peek(() => checkoutExpired) === true;
+        const data = peek(() => checkoutData) || null;
+        const due = Number(data?.amount_due_cents ?? data?.total_cents ?? 0);
+        return loaded && !expired && due > 0;
+    }
+    function check() {
+        if (started && (methodsDone || !needsMethods())) show();
+    }
+    const original = window.initializePaymentMethods;
+    if (typeof original === 'function') {
+        window.initializePaymentMethods = async function (...args) {
+            flying += 1;
+            try {
+                return await original.apply(this, args);
+            } finally {
+                flying -= 1;
+                if (peek(() => paypalSdkLoaded) === true && flying === 0) {
+                    methodsDone = true;
+                    // the card form and buttons draw themselves a moment after they're set up
+                    setTimeout(check, 150);
+                }
+            }
+        };
+    }
+    window.PisCheckoutReveal = {
+        startDone() { started = true; check(); },
+        show
+    };
+    setTimeout(show, 8000);
+})();

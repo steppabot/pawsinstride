@@ -4,6 +4,31 @@
 <head>
 
     <meta charset="UTF-8">
+    <!-- Draw the page once, finished (page-ready.js): nothing of an older look first -->
+    <script src="page-ready.js" data-bg="#EDF5F8"></script>
+    <script>
+        (function () {
+            try {
+                var last = Number(localStorage.getItem("pis-portal-last-active")) || 0;
+                var recent = last && Date.now() - last < 3 * 60 * 60 * 1000;
+                var auth = JSON.parse(localStorage.getItem("sb-xyhndwopvlmnxjkthtkl-auth-token") || "null");
+                var saved = JSON.parse(localStorage.getItem("paws-in-stride-client-fast-start") || "null");
+                var instant = Boolean(auth && auth.user && saved && saved.user_id === auth.user.id);
+                var phone = window.matchMedia("(max-width: 700px)").matches ||
+                    window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+                var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                var color = "";
+                if (!(recent && instant) && phone && !still) {
+                    var month = new Date().getMonth() + 1;
+                    try { month = Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", month: "numeric" }).format(new Date())); } catch (e) {}
+                    color = { 10: "#B55215", 11: "#D46429", 12: "#ECA443" }[month] || "#F7941D";
+                } else if (instant) {
+                    color = "#FFFFFF";
+                }
+                if (color) document.documentElement.style.setProperty("--pis-boot-bg", color);
+            } catch (e) { /* the page color */ }
+        })();
+    </script>
 
     <meta
         name="viewport"
@@ -20,21 +45,10 @@
          PAWS IN STRIDE APP FONT
          ======================================== -->
 
-    <link
-        rel="preconnect"
-        href="https://fonts.googleapis.com"
-    >
 
-    <link
-        rel="preconnect"
-        href="https://fonts.gstatic.com"
-        crossorigin
-    >
 
-    <link
-        href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800&display=swap"
-        rel="stylesheet"
-    >
+    <!-- the app's own fonts (no download from Google) -->
+    <link rel="stylesheet" href="fonts.css">
 
 
     <!-- ========================================
@@ -44,6 +58,12 @@
     <link
         rel="stylesheet"
         href="portal.css"
+    >
+
+    <!-- paw loader and the opening cover -->
+    <link
+        rel="stylesheet"
+        href="paw-loader.css"
     >
 
     <!-- ========================================
@@ -66,6 +86,11 @@
                 var userId = auth && auth.user && auth.user.id;
                 if (userId && saved && saved.user_id === userId) {
                     document.documentElement.classList.add("pis-instant-start");
+                    // a white launch screen until Home is complete (client-polish.js lifts it)
+                    document.documentElement.classList.add("pis-launch-cover");
+                    setTimeout(function () {
+                        document.documentElement.classList.remove("pis-launch-cover", "pis-launch-out");
+                    }, 3000);
                     setTimeout(function () {
                         document.documentElement.classList.remove("pis-instant-start");
                     }, 4000);
@@ -546,10 +571,21 @@
         var isInstalled = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
         var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+        // With no saved copy to open with (like right after signing in), the portal has to load:
+        // the intro plays while it does, instead of a loading screen.
+        var instant = document.documentElement.classList.contains("pis-instant-start");
         if (intro) {
-            if (recentlyUsed || (!isMobile && !isInstalled) || reducedMotion) {
+            if ((recentlyUsed && instant) || (!isMobile && !isInstalled) || reducedMotion) {
                 releaseIntro(intro);
             } else {
+                // the intro covers the opening itself
+                document.documentElement.classList.remove("pis-launch-cover");
+                // and the plain screen before the page draws is the intro's own color (page-ready.js)
+                try {
+                    var introLook = getComputedStyle(intro);
+                    var introColor = (introLook.backgroundImage.match(/rgba?\([^)]*\)/) || [introLook.backgroundColor])[0];
+                    document.documentElement.style.setProperty("--pis-boot-bg", introColor);
+                } catch (e) { /* the page color */ }
                 // Show the orange intro screen right away (no blank flash).
                 intro.classList.add("is-active");
                 document.body.classList.add("portal-intro-open");
@@ -572,10 +608,10 @@
 
     <div class="mobile-portal-intro-loading">
 
-        <span class="mobile-portal-intro-spinner"></span>
+        <span class="pis-paw-trail" aria-hidden="true"><svg class="pis-paw" viewBox="0 0 100 100"><path d="M50 50C34 50 21 64 21 77c0 10 9 15 18 13 5-1 7-3 11-3s6 2 11 3c9 2 18-3 18-13 0-13-13-27-29-27Z"/><ellipse cx="22" cy="42" rx="9" ry="12" transform="rotate(-22 22 42)"/><ellipse cx="39" cy="24" rx="9.5" ry="12.5" transform="rotate(-7 39 24)"/><ellipse cx="61" cy="24" rx="9.5" ry="12.5" transform="rotate(7 61 24)"/><ellipse cx="78" cy="42" rx="9" ry="12" transform="rotate(22 78 42)"/></svg><svg class="pis-paw" viewBox="0 0 100 100"><path d="M50 50C34 50 21 64 21 77c0 10 9 15 18 13 5-1 7-3 11-3s6 2 11 3c9 2 18-3 18-13 0-13-13-27-29-27Z"/><ellipse cx="22" cy="42" rx="9" ry="12" transform="rotate(-22 22 42)"/><ellipse cx="39" cy="24" rx="9.5" ry="12.5" transform="rotate(-7 39 24)"/><ellipse cx="61" cy="24" rx="9.5" ry="12.5" transform="rotate(7 61 24)"/><ellipse cx="78" cy="42" rx="9" ry="12" transform="rotate(22 78 42)"/></svg><svg class="pis-paw" viewBox="0 0 100 100"><path d="M50 50C34 50 21 64 21 77c0 10 9 15 18 13 5-1 7-3 11-3s6 2 11 3c9 2 18-3 18-13 0-13-13-27-29-27Z"/><ellipse cx="22" cy="42" rx="9" ry="12" transform="rotate(-22 22 42)"/><ellipse cx="39" cy="24" rx="9.5" ry="12.5" transform="rotate(-7 39 24)"/><ellipse cx="61" cy="24" rx="9.5" ry="12.5" transform="rotate(7 61 24)"/><ellipse cx="78" cy="42" rx="9" ry="12" transform="rotate(22 78 42)"/></svg><svg class="pis-paw" viewBox="0 0 100 100"><path d="M50 50C34 50 21 64 21 77c0 10 9 15 18 13 5-1 7-3 11-3s6 2 11 3c9 2 18-3 18-13 0-13-13-27-29-27Z"/><ellipse cx="22" cy="42" rx="9" ry="12" transform="rotate(-22 22 42)"/><ellipse cx="39" cy="24" rx="9.5" ry="12.5" transform="rotate(-7 39 24)"/><ellipse cx="61" cy="24" rx="9.5" ry="12.5" transform="rotate(7 61 24)"/><ellipse cx="78" cy="42" rx="9" ry="12" transform="rotate(22 78 42)"/></svg></span>
 
         <span>
-            Loading Portal...
+            Loading Your Portal
         </span>
 
     </div>
@@ -808,13 +844,10 @@
             alt="Paws in Stride"
         >
 
-        <span
-            class="portal-static-loading-indicator"
-            aria-hidden="true"
-        ></span>
+        <span class="pis-paw-trail" aria-hidden="true"><svg class="pis-paw" viewBox="0 0 100 100"><path d="M50 50C34 50 21 64 21 77c0 10 9 15 18 13 5-1 7-3 11-3s6 2 11 3c9 2 18-3 18-13 0-13-13-27-29-27Z"/><ellipse cx="22" cy="42" rx="9" ry="12" transform="rotate(-22 22 42)"/><ellipse cx="39" cy="24" rx="9.5" ry="12.5" transform="rotate(-7 39 24)"/><ellipse cx="61" cy="24" rx="9.5" ry="12.5" transform="rotate(7 61 24)"/><ellipse cx="78" cy="42" rx="9" ry="12" transform="rotate(22 78 42)"/></svg><svg class="pis-paw" viewBox="0 0 100 100"><path d="M50 50C34 50 21 64 21 77c0 10 9 15 18 13 5-1 7-3 11-3s6 2 11 3c9 2 18-3 18-13 0-13-13-27-29-27Z"/><ellipse cx="22" cy="42" rx="9" ry="12" transform="rotate(-22 22 42)"/><ellipse cx="39" cy="24" rx="9.5" ry="12.5" transform="rotate(-7 39 24)"/><ellipse cx="61" cy="24" rx="9.5" ry="12.5" transform="rotate(7 61 24)"/><ellipse cx="78" cy="42" rx="9" ry="12" transform="rotate(22 78 42)"/></svg><svg class="pis-paw" viewBox="0 0 100 100"><path d="M50 50C34 50 21 64 21 77c0 10 9 15 18 13 5-1 7-3 11-3s6 2 11 3c9 2 18-3 18-13 0-13-13-27-29-27Z"/><ellipse cx="22" cy="42" rx="9" ry="12" transform="rotate(-22 22 42)"/><ellipse cx="39" cy="24" rx="9.5" ry="12.5" transform="rotate(-7 39 24)"/><ellipse cx="61" cy="24" rx="9.5" ry="12.5" transform="rotate(7 61 24)"/><ellipse cx="78" cy="42" rx="9" ry="12" transform="rotate(22 78 42)"/></svg><svg class="pis-paw" viewBox="0 0 100 100"><path d="M50 50C34 50 21 64 21 77c0 10 9 15 18 13 5-1 7-3 11-3s6 2 11 3c9 2 18-3 18-13 0-13-13-27-29-27Z"/><ellipse cx="22" cy="42" rx="9" ry="12" transform="rotate(-22 22 42)"/><ellipse cx="39" cy="24" rx="9.5" ry="12.5" transform="rotate(-7 39 24)"/><ellipse cx="61" cy="24" rx="9.5" ry="12.5" transform="rotate(7 61 24)"/><ellipse cx="78" cy="42" rx="9" ry="12" transform="rotate(22 78 42)"/></svg></span>
 
         <span>
-            Loading your portal...
+            Loading Your Portal
         </span>
 
     </div>

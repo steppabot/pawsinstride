@@ -2267,7 +2267,7 @@ function clearClientFastStart() {
         localStorage.removeItem(CLIENT_FAST_START_KEY);
         localStorage.removeItem("pis-client-last-view");
         // the saved Home card and review answer belong to this account too
-        ["pis-star-card", "pis-star-photo", "pis-star-urls", "pis-review-claim", "pis-walks-done"].forEach(key => localStorage.removeItem(key));
+        ["pis-star-card", "pis-star-photo", "pis-star-urls", "pis-review-claim", "pis-walks-done", "pis-pet-urls", "pis-cp-faces"].forEach(key => localStorage.removeItem(key));
     } catch (error) { /* ignore */ }
 }
 
@@ -5988,8 +5988,22 @@ async function renderPets() {
         );
 
 
-    container.innerHTML =
+    const petsHtml =
         renderedPets.join("");
+
+    // Nothing changed: leave the cards (and their photos) as they are, so nothing blinks.
+    if (
+        container.__pisPetsHtml === petsHtml &&
+        container.querySelector(".pet-profile-card")
+    ) {
+        return;
+    }
+
+    container.__pisPetsHtml =
+        petsHtml;
+
+    container.innerHTML =
+        petsHtml;
 
 
     container
@@ -6046,6 +6060,48 @@ async function renderPets() {
 // PRIVATE PET PHOTO URL
 // ========================================
 
+// Pet photo links last an hour. One is reused for 50 minutes, across app opens too (kept on
+// this phone), so a photo comes from the phone's copy instead of downloading again, and
+// never blinks blank when the pets reload.
+const PET_PHOTO_LINKS_KEY = "pis-pet-urls";
+const PET_PHOTO_LINK_REUSE_MS = 50 * 60 * 1000;
+const petPhotoUrlAt = new Map();
+let petPhotoLinksRead = "";
+
+function keptPetPhotoLink(path) {
+    const uid = currentUser?.id || "";
+    if (uid && petPhotoLinksRead !== uid) {
+        petPhotoLinksRead = uid;
+        try {
+            const kept = JSON.parse(localStorage.getItem(PET_PHOTO_LINKS_KEY) || "null");
+            if (kept?.uid === uid && Array.isArray(kept.list)) {
+                for (const [keptPath, url, at] of kept.list) {
+                    if (keptPath && url && !petPhotoUrlCache.has(keptPath) && Date.now() - Number(at) < PET_PHOTO_LINK_REUSE_MS) {
+                        petPhotoUrlCache.set(keptPath, url);
+                        petPhotoUrlAt.set(keptPath, Number(at));
+                    }
+                }
+            }
+        } catch (error) { /* nothing kept */ }
+    }
+    if (!petPhotoUrlCache.has(path)) return "";
+    if (Date.now() - (petPhotoUrlAt.get(path) || 0) >= PET_PHOTO_LINK_REUSE_MS) {
+        petPhotoUrlCache.delete(path);
+        petPhotoUrlAt.delete(path);
+        return "";
+    }
+    return petPhotoUrlCache.get(path);
+}
+
+function keepPetPhotoLinks() {
+    try {
+        const list = [...petPhotoUrlCache.entries()]
+            .map(([path, url]) => [path, url, petPhotoUrlAt.get(path) || 0])
+            .filter(([, , at]) => Date.now() - at < PET_PHOTO_LINK_REUSE_MS);
+        localStorage.setItem(PET_PHOTO_LINKS_KEY, JSON.stringify({ uid: currentUser?.id || "", list }));
+    } catch (error) { /* storage full: links are made again next time */ }
+}
+
 async function getPetDisplayUrl(
     pet
 ) {
@@ -6057,15 +6113,14 @@ async function getPetDisplayUrl(
     }
 
 
-    if (
-        petPhotoUrlCache.has(
-            pet.photo_path
-        )
-    ) {
-
-        return petPhotoUrlCache.get(
+    const keptLink =
+        keptPetPhotoLink(
             pet.photo_path
         );
+
+    if (keptLink) {
+
+        return keptLink;
 
     }
 
@@ -6099,6 +6154,13 @@ async function getPetDisplayUrl(
         pet.photo_path,
         data.signedUrl
     );
+
+    petPhotoUrlAt.set(
+        pet.photo_path,
+        Date.now()
+    );
+
+    keepPetPhotoLinks();
 
 
     return data.signedUrl;
@@ -7230,7 +7292,16 @@ async function refreshPets(background = false) {
         data || [];
 
 
-    petPhotoUrlCache.clear();
+    // keep the photo links that are still good (each photo file has its own name, so a new
+    // photo gets a new link); drop the ones for photos no longer on file
+    const petPhotoPaths =
+        new Set(currentPets.map(pet => pet.photo_path).filter(Boolean));
+    for (const path of [...petPhotoUrlCache.keys()]) {
+        if (!petPhotoPaths.has(path)) {
+            petPhotoUrlCache.delete(path);
+            petPhotoUrlAt.delete(path);
+        }
+    }
 
     await loadPetStats();
 
@@ -20605,7 +20676,8 @@ function startMobilePortalIntro() {
 
         // Let the Home photo card finish building behind the intro, so Home
         // appears with it already there (never more than 2.5 s extra).
-        const homeCard = window.PisHomeStar?.whenReady?.();
+        // Home complete: the Home card and the pets row with every face (client-polish.js)
+        const homeCard = window.PisHomeReady?.({ fresh: true }) || window.PisHomeStar?.whenReady?.();
 
         if (!homeCard) {
             dismissIntro();
@@ -20633,6 +20705,8 @@ function startMobilePortalIntro() {
         () => {
 
             videoFinished = true;
+            // still loading: the paws show under the last frame (paw-loader.css)
+            intro.classList.add("is-waiting");
             finishWhenReady();
 
         },
@@ -28140,7 +28214,9 @@ function isCompletedVisit(
 
 async function loadPetStats() {
 
-    currentPetStats =
+    // The new numbers are built aside and swapped in at the end, so the pet page never has a
+    // moment without them (no blink while they reload). A failed reload keeps the last ones.
+    const nextPetStats =
         new Map();
 
 
@@ -28148,6 +28224,9 @@ async function loadPetStats() {
         !currentUser?.id ||
         currentPets.length === 0
     ) {
+
+        currentPetStats =
+            nextPetStats;
 
         return;
 
@@ -28167,6 +28246,9 @@ async function loadPetStats() {
     if (
         completedVisits.length === 0
     ) {
+
+        currentPetStats =
+            nextPetStats;
 
         return;
 
@@ -28530,7 +28612,7 @@ async function loadPetStats() {
             );
 
 
-            currentPetStats.set(
+            nextPetStats.set(
                 petId,
                 {
 
@@ -28564,6 +28646,9 @@ async function loadPetStats() {
         }
     );
 
+
+    currentPetStats =
+        nextPetStats;
 
     console.log(
         "Pet stats loaded:",
