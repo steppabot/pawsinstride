@@ -15752,6 +15752,8 @@ function buildClientBoardingDaySection(visit, stay) {
 // Fill each boarding day section once it is on the page. The last result is kept,
 // so a refresh redraws it straight away and then quietly updates it.
 const clientBoardingInlineCache = new Map();
+// what each night's section last showed once fully loaded, whichever copy of it was loading
+const clientBoardingInlineKept = new Map();
 function fillClientBoardingDaySections() {
     document.querySelectorAll("[data-boarding-inline]:not([data-filled])").forEach(section => {
         section.dataset.filled = "1";
@@ -15760,7 +15762,8 @@ function fillClientBoardingDaySections() {
         const key = `${stay.id}:${section.dataset.boardingDay}`;
         const saved = clientBoardingInlineCache.get(key);
         const state = { dialog: section, stay, day: section.dataset.boardingDay, inline: true, offset: 0, seen: new Set(), busy: false };
-        if (saved?.html) section.innerHTML = saved.html;
+        const keptHtml = clientBoardingInlineKept.get(key) || saved?.html;
+        if (keptHtml) section.innerHTML = keptHtml;
         section.querySelector("[data-client-boarding-more]").onclick = () => void loadClientBoardingFeed(state);
         section.querySelector("[data-client-boarding-walk-refresh]").onclick = () => void loadClientBoardingWalks(state, true);
         section.querySelector("[data-client-boarding-walk-more]").onclick = () => void loadClientBoardingWalks(state);
@@ -15770,7 +15773,12 @@ function fillClientBoardingDaySections() {
         });
         clientBoardingInlineCache.set(key, state);
         void Promise.all([loadClientBoardingFeed(state, true), loadClientBoardingWalks(state, true)])
-            .then(() => { if (section.isConnected) state.html = section.innerHTML; });
+            .then(() => {
+                // kept even if the visit screen redrew this section while it loaded (a redraw then
+                // shows it straight away instead of "Loading walks..." and no updates)
+                state.html = section.innerHTML;
+                clientBoardingInlineKept.set(key, state.html);
+            });
     });
 }
 new MutationObserver(() => {

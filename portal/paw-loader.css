@@ -148,3 +148,21 @@ html.pis-launch-cover.pis-launch-out::before {
 /* The loading screen (when there's no intro) and the wait after Edit Booking */
 #loading .pis-paw-trail { margin: 4px 0; }
 .pis-cp-wait .pis-paw-trail { margin-bottom: 2px; }
+
+/* ========================================
+   VISIT SCREEN: one loader, then the whole screen at once (visit-ready.js)
+   ======================================== */
+.client-portal-page .csd-overlay.pis-vs-wait .csd-body { opacity: 0 !important; pointer-events: none !important; }
+.pis-vs-loader {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 32%;
+    z-index: 3;
+    pointer-events: none;
+}
+.pis-vs-loader .pis-paw { color: var(--pis-paw-color, #f39c34); }
+.client-portal-page .csd-overlay.pis-vs-in .csd-body > * { animation: pis-checkout-in .26s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+    .client-portal-page .csd-overlay.pis-vs-in .csd-body > * { animation: none; }
+}

@@ -364,6 +364,10 @@
         if (!state.map) {
             const canvas = state.box.querySelector('.pis-map-canvas');
             state.map = create(canvas, { disableDefaultUI: true, fullscreenControl: true });
+            // say when the map's picture is in: a visit screen waits for it (visit-ready.js)
+            const drawn = () => { state.box.dataset.pisDrawn = '1'; };
+            try { google.maps.event.addListenerOnce(state.map, 'tilesloaded', drawn); } catch (error) { drawn(); }
+            setTimeout(drawn, 2500);
             state.route = route(state.map, [], { live: state.live });
             state.route.add(state.path);
             // once they move or zoom the map themselves, it stays where they put it

@@ -456,6 +456,9 @@
             title = kind === 'meet' ? 'Meet & Greet Complete' : 'Visit Complete';
             tiles = [{ label: 'Visit Time', value: length(progress.minutes) }, { label: 'Finished', value: timeOf(progress.completedAt) || '—', word: true }];
         }
+        // a Meet & Greet has no visit report (the owner app never offers one): just the card, nothing to wait for
+        const meet = kind === 'meet' || /meet[\s_-]*(&|and)?[\s_-]*greet/i.test(String(visit.service_type || ''));
+        if (meet) return card({ kind: 'meet', title: 'Meet & Greet Complete', tiles, map, done: true, meta: [range_], attrs: ` data-pis-visit="${id}"` });
         return `${card({
             kind, title, tiles, map, done: true, meta: [range_],
             attrs: ` data-pis-done-visit="${id}" data-pis-visit="${id}"`,
