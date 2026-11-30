@@ -864,6 +864,7 @@
     function toolStatus(card) {
         const note = ($('.admin-more-tool-copy > span, .admin-more-tool-copy > small', card)?.textContent || '').replace(/\s+/g, ' ').trim();
         const title = ($('.admin-more-tool-copy > strong', card)?.textContent || '').trim().toLowerCase();
+        if (card.dataset.toolStatus !== undefined) return { text: card.dataset.toolStatus, tone: card.dataset.toolTone || '' };      // the card says what to show
         if (/notification/.test(title)) {
             if (/\benabled\b|\bare on\b/i.test(note)) return { text: 'On', tone: 'good' };
             if (/turned off|blocked|not allowed|denied|off for/i.test(note)) return { text: 'Off', tone: 'warn', look: true };
