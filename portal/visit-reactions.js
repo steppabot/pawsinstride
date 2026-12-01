@@ -215,7 +215,6 @@
 
     // ================= THE CARD UNDER A REPORT =================
     const cards = new Map();    // visit id -> card element (kept, so a note being typed survives a redraw)
-    let typing = null;          // { id, at, start, end } while a note box is in use
 
     function cardFor(id) {
         let card = cards.get(id);
@@ -379,23 +378,22 @@
             }
             for (const [id, { anchor, visit }] of best) {
                 const card = cardFor(id);
-                if (anchor.nextElementSibling !== card) {
+                // after its anchor in the same box: the screen's own order (CSS) puts it under the report or the
+                // Complete card. Not "right after": live-hero.js keeps the visit details right after the report,
+                // and the two moving each other back and forth dropped the keyboard on iPhone.
+                const inPlace = card.parentElement === anchor.parentElement && Boolean(anchor.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING);
+                if (!inPlace) {
+                    // moving the card takes the keyboard away: if its note box was in use, put it right back
+                    const box = card.querySelector('.pis-vr-box');
+                    const held = box && document.activeElement === box ? [box.selectionStart || 0, box.selectionEnd || 0] : null;
                     anchor.after(card);
-                    refocus(card, id);
+                    if (held) { try { box.focus({ preventScroll: true }); box.setSelectionRange(held[0], held[1]); } catch (e) { /* fine */ } }
                 }
                 paintCard(card, visit);
             }
         } finally {
             placing = false;
         }
-    }
-    // a note being typed when its screen was redrawn keeps the keyboard up
-    function refocus(card, id) {
-        if (!typing || typing.id !== id || Date.now() - typing.at > 15000) return;
-        const box = card.querySelector('.pis-vr-box');
-        if (!box || document.activeElement === box) return;
-        if (document.activeElement && document.activeElement !== document.body) return;
-        try { box.focus({ preventScroll: true }); box.setSelectionRange(typing.start, typing.end); } catch (e) { /* fine */ }
     }
 
     // ================= SENDING =================
@@ -459,7 +457,6 @@
         row.notes.push(temp);
         box.value = '';
         size(box);
-        typing = null;
         busy.set(id, (busy.get(id) || 0) + 1);
         card.dataset.noteSending = '1';
         say(id, '');
@@ -564,16 +561,8 @@
             const send = event.target.closest?.('[data-pis-vr-send]');
             if (send) { event.preventDefault(); event.stopPropagation(); if (!send.disabled) sendNote(Number(send.dataset.pisVrSend)); }
         }, true);
-        const track = event => {
-            const box = event.target;
-            if (!box?.classList?.contains('pis-vr-box')) return;
-            const id = Number(box.closest('[data-pis-vr]')?.dataset.pisVr);
-            if (event.type === 'input') size(box);
-            typing = { id, at: Date.now(), start: box.selectionStart || 0, end: box.selectionEnd || 0 };
-        };
-        document.addEventListener('input', track, true);
-        document.addEventListener('focusin', track, true);
-        document.addEventListener('keyup', track, true);
+        // the note box grows with what's typed
+        document.addEventListener('input', event => { if (event.target?.classList?.contains('pis-vr-box')) size(event.target); }, true);
         window.addEventListener('resize', () => { for (const card of cards.values()) { card.dataset.fit = ''; if (card.isConnected) fit(card); } });
 
         // put the cards in right away (a microtask, before the visit screen's loader looks again)
