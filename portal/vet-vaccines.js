@@ -610,6 +610,12 @@
         const run = () => { queued = false; if (state === 'idle' && uid() && pets().length) void load(); else drawAll(); };
         const queue = () => { if (!queued) { queued = true; requestAnimationFrame(run); } };
         new MutationObserver(queue).observe(document.body, { childList: true, subtree: true });
+        // the pet page drawn again: the row goes back in the same moment (a frame later, the page would jump)
+        const petInfo = document.getElementById('pet-info');
+        if (petInfo) {
+            const now = new MutationObserver(() => { if (state === 'ready') { drawPetRows(); now.takeRecords(); } });
+            now.observe(petInfo, { childList: true, subtree: true });
+        }
         document.addEventListener('visibilitychange', () => { if (!document.hidden) void load(); });
         queue();
     }

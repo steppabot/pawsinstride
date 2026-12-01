@@ -2267,7 +2267,7 @@ function clearClientFastStart() {
         localStorage.removeItem(CLIENT_FAST_START_KEY);
         localStorage.removeItem("pis-client-last-view");
         // the saved Home card and review answer belong to this account too
-        ["pis-star-card", "pis-star-photo", "pis-star-urls", "pis-review-claim", "pis-walks-done", "pis-pet-urls", "pis-cp-faces"].forEach(key => localStorage.removeItem(key));
+        ["pis-star-card", "pis-star-photo", "pis-star-urls", "pis-review-claim", "pis-walks-done", "pis-pet-urls", "pis-cp-faces", "pis-cp-me-face"].forEach(key => localStorage.removeItem(key));
     } catch (error) { /* ignore */ }
 }
 
@@ -15787,6 +15787,7 @@ new MutationObserver(() => {
 
 async function signedClientBoardingPhoto(path) {
     if (!path) return null;
+    if (window.PisPhotosReady) return window.PisPhotosReady.signed(VISIT_MEDIA_BUCKET, path);   // same link for 50 minutes
     const result = await supabaseClient.storage.from(VISIT_MEDIA_BUCKET).createSignedUrl(path, 3600);
     return result.error ? null : result.data?.signedUrl || null;
 }
@@ -15850,11 +15851,16 @@ async function loadAndOpenClientBoardingUpdates(stayId) {
         const button = event.target.closest("[data-client-boarding-walk-route]");
         if (button) void showClientBoardingWalkRoute(state, button);
     });
+    // the walking paws until the updates, walks and first photos are in, then all at once (photos-ready.js)
+    let job = null;
     try {
         dialog.showModal();
+        job = window.PisPhotosReady?.begin(dialog.querySelector(".client-boarding-dialog-body"), { label: "Loading Updates", color: "#e07a1f" }) || null;
         await Promise.all([loadClientBoardingFeed(state), loadClientBoardingWalks(state, true)]);
+        await window.PisPhotosReady?.ready(job);
     }
     catch (error) {
+        window.PisPhotosReady?.finish(job);
         dialog.remove(); clientBoardingViewer = null;
         console.error(error); (window.pisNotice || window.alert)("Boarding updates could not be opened. Please refresh and try again.");
     }
@@ -29661,6 +29667,35 @@ async function attachVisitPhotoThumbUrls(
     );
 
 }
+
+// ========================================
+// ONE LINK PER VISIT PHOTO
+// ========================================
+//
+// A visit photo keeps the link it was given for 50 minutes (links last an hour). Asking for a new link each time
+// made every refresh look like new photos: the pet cards were rebuilt and every preview loaded and flashed again.
+// A photo whose link didn't work is asked for again next time.
+// ========================================
+const visitPhotoLinks = new Map();
+function reuseVisitPhotoLink(kind, ask) {
+    return function (storagePath) {
+        if (!storagePath) return ask(storagePath);
+        const key = `${kind}|${storagePath}`;
+        const kept = visitPhotoLinks.get(key);
+        if (kept && Date.now() - kept.at < 50 * 60 * 1000) return kept.link;
+        const link = Promise.resolve(ask(storagePath)).then(url => {
+            if (!url && visitPhotoLinks.get(key)?.link === link) visitPhotoLinks.delete(key);
+            return url;
+        }, error => {
+            if (visitPhotoLinks.get(key)?.link === link) visitPhotoLinks.delete(key);
+            throw error;
+        });
+        visitPhotoLinks.set(key, { at: Date.now(), link });
+        return link;
+    };
+}
+getVisitPhotoThumbUrl = reuseVisitPhotoLink("thumb", getVisitPhotoThumbUrl);
+getVisitPhotoFullUrl = reuseVisitPhotoLink("full", getVisitPhotoFullUrl);
 
 // ========================================
 // PET PHOTO GALLERY

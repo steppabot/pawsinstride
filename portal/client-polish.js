@@ -3008,6 +3008,22 @@ body.pis-cp-pv-on .client-report-lightbox-close { width: 44px !important; height
         card.insertAdjacentHTML('afterbegin', html);
         card.dataset.cpKey = key;
         card.dataset.cp = '1';
+        keepPictures(pet.id, card.querySelector(':scope > .pis-cp-petpage'));
+    }
+    // A pet page drawn again keeps the very same pictures it had (the cover photo and the previews): a new picture
+    // would load and decode again and flash, even with the same link.
+    const petPictures = new Map();          // pet id -> the pictures last on its page
+    function keepPictures(petId, page) {
+        if (!page) return;
+        const spare = [...(petPictures.get(String(petId)) || [])].filter(old => !old.isConnected && old.complete && old.naturalWidth);
+        const now = [];
+        for (const img of page.querySelectorAll('img')) {
+            const src = img.getAttribute('src') || '';
+            const i = spare.findIndex(old => old.getAttribute('src') === src && old.className === img.className && old.alt === img.alt);
+            if (i >= 0) { const old = spare.splice(i, 1)[0]; img.replaceWith(old); now.push(old); }      // each old picture used once
+            else now.push(img);
+        }
+        petPictures.set(String(petId), now);
     }
     // nothing is ever cut off: a shorter wording or a smaller size first, and only then a second line
     function fitPets() {
@@ -3749,6 +3765,54 @@ body.pis-cp-pv-on .client-report-lightbox-close { width: 44px !important; height
         const pushButton = document.getElementById('enable-push-notifications');
         const legal = cards.querySelector('.pis-legal-links a[href]');
         const faceWord = () => { const m = clean(document.querySelector('.pis-faceid-setting strong')?.textContent).match(/with\s+(.+)$/i); return m ? m[1] : ''; };
+        // ---------- the photo: steady, and small ----------
+        // The app hides its photo, fetches a new link and shows it again whenever it re-reads the household, and the
+        // full-size photo then loads again under that new link. Profile goes by the photo's file instead: it keeps
+        // showing it meanwhile, and shows a small copy kept on this phone (made like the pet faces), so there is
+        // nothing big to download or decode.
+        const SAVED_ME = 'pis-cp-me-face';
+        let meMade = null;                                          // this visit's copy, if the phone wouldn't keep it
+        const keptMe = () => {
+            const ok = kept => kept?.uid && kept.uid === app.uid() && kept.path && /^data:image\/jpeg/.test(kept.data || '');
+            const kept = saved.get(SAVED_ME);
+            return ok(kept) ? kept : ok(meMade) ? meMade : null;
+        };
+        let meSeen = { path: '', src: '' };
+        const meMaking = new Set();
+        async function keepMe(path, url) {
+            if (meMaking.has(path)) return;
+            meMaking.add(path);
+            try {
+                const blob = await (await fetch(url)).blob();
+                const bitmap = await createImageBitmap(blob);
+                const side = Math.min(bitmap.width, bitmap.height);
+                const size = Math.max(1, Math.min(320, side));
+                const canvas = document.createElement('canvas');
+                canvas.width = canvas.height = size;
+                canvas.getContext('2d').drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, size, size);
+                if (bitmap.close) bitmap.close();
+                const data = canvas.toDataURL('image/jpeg', 0.86);
+                if (!/^data:image\/jpeg/.test(data)) return;
+                const ready = new Image();
+                ready.src = data;
+                await ready.decode().catch(() => {});      // ready to paint before it goes on the page
+                if (clean(mine.me().profile_photo_path) !== path) return;   // the photo changed meanwhile
+                meMade = { uid: app.uid(), path, data };
+                saved.set(SAVED_ME, meMade);
+                refresh();
+            } catch (error) { /* the full photo stays; made again next time */ } finally { meMaking.delete(path); }
+        }
+        function mePhoto(me, image) {
+            const live = image && image.style.display !== 'none' ? image.getAttribute('src') || '' : '';
+            const path = clean(me.profile_photo_path);
+            if (!path) return live;                                 // nothing known about the file: as the app shows it
+            if (live) meSeen = { path, src: live };
+            const kept = keptMe();
+            if (kept && kept.path === path) return kept.data;
+            const src = live || (meSeen.path === path ? meSeen.src : '');
+            if (src && !/^data:/.test(src)) void keepMe(path, src);
+            return src;
+        }
         function facts() {
             const me = mine.me();
             const home = mine.home();
@@ -3765,7 +3829,7 @@ body.pis-cp-pv-on .client-report-lightbox-close { width: 44px !important; height
                 name,
                 email: clean(me.email) || clean(document.getElementById('household-display-email')?.textContent).replace(/^—$/, ''),
                 phone: phoneWords(me.phone),
-                photo: image && image.style.display !== 'none' ? image.getAttribute('src') || '' : '',
+                photo: mePhoto(me, image),
                 credit: creditCard && creditCard.style.display !== 'none' ? clean(document.getElementById('household-display-credit')?.textContent) : '',
                 address: [clean(home.street_address), clean(home.address_line_2), [[clean(home.city), clean(home.state)].filter(Boolean).join(', '), clean(home.zip_code)].filter(Boolean).join(' ')].filter(Boolean),
                 access: saved.length > 3 ? [...saved.slice(0, 2), `And ${saved.length - 2} More Saved`] : saved,
@@ -3810,6 +3874,7 @@ body.pis-cp-pv-on .client-report-lightbox-close { width: 44px !important; height
                 page.dataset.cpKey = key;
                 const out = section.querySelector('.pis-cp-logout');
                 out?.remove();
+                const oldFace = page.querySelector('.pis-cp-pf-face');
                 const privacy = cls => (f.privacy ? `<a class="pis-cp-pf-row ${cls}" href="${esc(f.privacy)}" target="_blank" rel="noopener"><i class="is-gray">${ICON.shield}</i><span class="pis-cp-pf-words"><b>Privacy Policy</b></span>${ICON.chev}</a>` : '');
                 const appRows = (f.push ? row('push', 'is-blue', ICON.bell, 'Push Notifications', lines(['Visit Updates and Messages']), `<em class="pis-cp-pf-chip${f.push === 'On' ? '' : ' is-off'}">${f.push}</em>`) : '') +
                     (f.icon ? row('icon', 'is-pic', f.icon.thumb ? `<img src="${esc(f.icon.thumb)}" alt="">` : ICON.image, 'App Icon', lines(f.icon.lines)) : '');
@@ -3835,6 +3900,9 @@ body.pis-cp-pv-on .client-report-lightbox-close { width: 44px !important; height
                         </div>` : ''}
                     </div>`;
                 if (out) page.querySelector('.pis-cp-pf-col.is-left').appendChild(out);
+                // the same photo stays the same picture on the page (a new one would load and decode again)
+                const newFace = page.querySelector('.pis-cp-pf-face');
+                if (oldFace && newFace && oldFace.innerHTML === newFace.innerHTML) newFace.replaceWith(oldFace);
             }
             fitProfile();
         };

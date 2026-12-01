@@ -199,7 +199,10 @@
 
     async function loadHistory(state) {
         const mount = state.dialog.querySelector('[data-boarding-history]');
-        mount.textContent = 'Loading updates…';
+        // the walking paws until the updates and the first photos are in, then all at once (photos-ready.js)
+        const ready = window.PisPhotosReady;
+        const job = ready ? ready.begin(mount, { label: 'Loading Updates', color: '#d6467f', small: true }) : null;
+        if (!job) mount.textContent = 'Loading updates…';
         try {
             const { data, error } = await supabaseClient.from('visit_updates')
                 .select('id, notes, published_at, visit_update_photos(id, storage_path, sort_order), visit_update_pet_care(pet_id, fed, fresh_water, pee, poop)')
@@ -209,12 +212,13 @@
             const rows = await Promise.all((data || []).map(async row => ({
                 ...row,
                 photos: await Promise.all((row.visit_update_photos || []).sort((a, b) => a.sort_order - b.sort_order).map(async photo => {
+                    if (ready) return { ...photo, url: await ready.signed(VISIT_MEDIA_BUCKET, photo.storage_path) };
                     const r = await supabaseClient.storage.from(VISIT_MEDIA_BUCKET).createSignedUrl(photo.storage_path, 3600);
                     return { ...photo, url: r.error ? null : r.data?.signedUrl };
                 }))
             })));
             if (editor !== state) return;
-            mount.innerHTML = rows.map(row => `<article class="boarding-saved-update">
+            const html = rows.map(row => `<article class="boarding-saved-update">
                 <strong>${esc(stamp(row.published_at))}</strong>
                 ${row.notes ? `<p class="boarding-update-note">${esc(row.notes)}</p>` : ''}
                 ${(row.visit_update_pet_care || []).map(care => {
@@ -225,8 +229,11 @@
                     ? `<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer"><img src="${esc(p.url)}" alt="Sit photo" loading="lazy"></a>`
                     : '<span>Photo unavailable</span>').join('')}</div>
             </article>`).join('') || '<p>No updates sent for this sit yet.</p>';
+            if (ready) { ready.fill(mount, html); await ready.ready(job); }
+            else mount.innerHTML = html;
         } catch (error) {
             console.error('Sit update history error:', error);
+            ready?.finish(job);
             if (editor === state) mount.innerHTML = '<p data-pis-tone="error">Updates could not be loaded. Close and reopen this window to retry.</p>';
         }
     }

@@ -209,6 +209,7 @@
             if (silent && state.liveSignature === signature) return;
             const cards = await Promise.all((data || []).map(async row => {
                 const photos = await Promise.all((row.visit_update_photos || []).sort((a, b) => a.sort_order - b.sort_order).map(async photo => {
+                    if (window.PisPhotosReady) return { ...photo, url: await window.PisPhotosReady.signed(VISIT_MEDIA_BUCKET, photo.storage_path) };
                     const r = await supabaseClient.storage.from(VISIT_MEDIA_BUCKET).createSignedUrl(photo.storage_path, 3600);
                     return { ...photo, url: r.error ? null : r.data?.signedUrl };
                 }));
@@ -228,7 +229,8 @@
                 </article>`;
             }));
                         if (!stillShown(state)) return;
-            feed.innerHTML = cards.join('');
+            if (window.PisPhotosReady) window.PisPhotosReady.fill(feed, cards.join(''));      // photos already shown stay put
+            else feed.innerHTML = cards.join('');
             state.liveSignature = signature;
             message.textContent = cards.length ? 'Tap a photo to view it full size.' : 'Your sitter will share photos and updates here during the sit.';
             if (state.inline) inlineSaved.set(state.visitId, { html: state.dialog.innerHTML, signature });
@@ -302,7 +304,9 @@
         dialog.querySelector('[data-sit-refresh]').onclick = () => void loadFeed(state);
         dialog.addEventListener('close', () => { dialog.remove(); if (viewer === state) viewer = null; });
         dialog.showModal();
-        await loadFeed(state);
+        // the walking paws until the updates and first photos are in, then all at once (photos-ready.js)
+        const job = window.PisPhotosReady?.begin(dialog.querySelector('.client-boarding-dialog-body'), { label: 'Loading Updates', color: '#d6467f' }) || null;
+        try { await loadFeed(state); } finally { await window.PisPhotosReady?.ready(job); }
     }
 
         window.openClientSitUpdates = async function (visitId) {

@@ -166,3 +166,21 @@ html.pis-launch-cover.pis-launch-out::before {
 @media (prefers-reduced-motion: reduce) {
     .client-portal-page .csd-overlay.pis-vs-in .csd-body > * { animation: none; }
 }
+
+/* ========================================
+   UPDATES WITH PHOTOS: the paws, then everything at once (photos-ready.js)
+   ======================================== */
+/* Boarding and sit updates: the content is laid out but not shown while the paws walk over it. */
+.pis-pr-wait { position: relative; min-height: min(52dvh, 420px); }
+.pis-pr-wait.pis-pr-small { min-height: 150px; }
+.pis-pr-wait > :not(.pis-pr-loader) { opacity: 0 !important; pointer-events: none !important; }
+.pis-pr-loader { position: absolute; left: 0; right: 0; top: 0; height: min(52dvh, 420px); z-index: 3; pointer-events: none; }
+.pis-pr-small > .pis-pr-loader { height: 150px; padding: 12px 16px; }
+.pis-pr-loader .pis-paw { color: var(--pis-paw-color, #f39c34); }
+/* the sheet opens at its full height (it doesn't grow behind the paws) */
+.boarding-viewer-dialog:has(.pis-pr-wait),
+.client-boarding-dialog:has(> .client-boarding-dialog-body.pis-pr-wait) { height: 88dvh; }
+.pis-pr-in > :not(.pis-pr-loader) { animation: pis-checkout-in .26s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+    .pis-pr-in > * { animation: none; }
+}

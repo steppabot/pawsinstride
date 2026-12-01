@@ -4295,6 +4295,7 @@ async function loadAdminBoardingUpdates(stayId, date = null) {
     return Promise.all(sorted.map(async update => {
         const photos = await Promise.all((update.boarding_update_photos || [])
             .sort((a, b) => a.sort_order - b.sort_order).map(async photo => {
+                if (window.PisPhotosReady) return { ...photo, url: await window.PisPhotosReady.signed(VISIT_MEDIA_BUCKET, photo.storage_path) };
                 const result = await supabaseClient.storage.from(VISIT_MEDIA_BUCKET)
                     .createSignedUrl(photo.storage_path, 3600);
                 return { ...photo, url: result.error ? null : result.data?.signedUrl };
@@ -4329,7 +4330,10 @@ let adminBoardingViewer = null;
 
 async function loadAdminBoardingViewer(state) {
     const mount = state.dialog.querySelector("[data-boarding-viewer-list]");
-    if (!state.loadedOnce) mount.textContent = "Loading updates…";
+    // the walking paws until the updates and the first photos are in, then all at once (photos-ready.js)
+    const ready = window.PisPhotosReady;
+    const job = !state.loadedOnce && ready ? ready.begin(mount, { label: "Loading Updates", color: "#e07a1f" }) : null;
+    if (!state.loadedOnce && !job) mount.textContent = "Loading updates…";
     try {
         const updates = await loadAdminBoardingUpdates(state.stay.id);
         if (adminBoardingViewer !== state) return;
@@ -4342,13 +4346,16 @@ async function loadAdminBoardingViewer(state) {
             group.updates.push(update);
         }
         days.sort((a, b) => b.day.localeCompare(a.day));
-        mount.innerHTML = days.map(group => `
+        const html = days.map(group => `
             <section class="boarding-viewer-day">
                 <h3>${escapeHtml(new Date(`${group.day}T12:00:00`).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }))}</h3>
                 ${group.updates.map(update => renderAdminBoardingUpdate(update, { timeOnly: true })).join("")}
             </section>`).join("") || "<p class=\"boarding-viewer-empty\">No updates sent yet. Tap Send Boarding Update to send the first one.</p>";
+        if (ready) { ready.fill(mount, html); await ready.ready(job); }
+        else mount.innerHTML = html;
     } catch (error) {
         console.error("Boarding updates error:", error);
+        ready?.finish(job);
         if (adminBoardingViewer === state && !state.loadedOnce) {
             mount.innerHTML = `<p data-pis-tone="error">Updates couldn't load.</p><button type="button" class="secondary-button" data-boarding-viewer-retry>Try Again</button>`;
         }
@@ -4401,14 +4408,19 @@ document.getElementById("admin-day-services")?.addEventListener("click", event =
 
 async function loadAdminBoardingUpdateHistory(state) {
     const mount = state.dialog.querySelector("[data-boarding-history]");
-    mount.textContent = "Loading updates…";
+    const ready = window.PisPhotosReady;
+    const job = ready ? ready.begin(mount, { label: "Loading Updates", color: "#e07a1f", small: true }) : null;
+    if (!job) mount.textContent = "Loading updates…";
     try {
         const updates = await loadAdminBoardingUpdates(state.stay.id, state.date);
         if (adminBoardingEditor !== state) return;
-        mount.innerHTML = updates.map(update => renderAdminBoardingUpdate(update)).join("") ||
+        const html = updates.map(update => renderAdminBoardingUpdate(update)).join("") ||
             "<p>No updates sent for this day yet.</p>";
+        if (ready) { ready.fill(mount, html); await ready.ready(job); }
+        else mount.innerHTML = html;
     } catch (error) {
         console.error("Boarding update history error:", error);
+        ready?.finish(job);
         if (adminBoardingEditor === state) mount.innerHTML = `<p data-pis-tone="error">Updates could not be loaded. Close and reopen this window to retry.</p>`;
     }
 }
