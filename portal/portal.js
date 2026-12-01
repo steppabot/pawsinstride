@@ -10435,6 +10435,14 @@ function clearTimeWindowConflictError() {
     }
 
 
+    if (
+        !bookingTime.value &&
+        document.getElementById("time-window-wrapper")?.classList.contains("booking-time-missing")
+    ) {
+        return;
+    }
+
+
     bookingTime.classList.remove(
         "booking-field-error"
     );
@@ -11566,6 +11574,14 @@ document
             }
 
 
+            if (
+                select === bookingTime &&
+                select.value
+            ) {
+                clearBookingTimeFirstError();
+            }
+
+
             handleBookingTimeWindowChange(
                 select
             );
@@ -11592,7 +11608,9 @@ document
             ) {
 
 
-                bookingTime?.focus();
+                showBookingTimeFirstError(
+                    "add another time"
+                );
 
 
                 return;
@@ -12261,7 +12279,9 @@ function toggleSelectedDate(
     ) {
 
 
-        bookingTime?.focus();
+        showBookingTimeFirstError(
+            "tap your dates"
+        );
 
 
         return;
@@ -14282,6 +14302,8 @@ const bookingForm =
 
 function clearBookingFieldErrors() {
 
+    clearBookingTimeFirstError();
+
     document
         .querySelectorAll(
             ".booking-field-error"
@@ -14321,6 +14343,133 @@ function clearBookingFieldError(
     field.removeAttribute(
         "aria-invalid"
     );
+
+}
+
+
+// ========================================
+// "PICK A TIME FIRST"
+// ========================================
+//
+// Tapping a date on the calendar (or + Add Another Visit Time)
+// before a time is picked: the time field turns red and shakes
+// once, a short red line under it says what to do, and the
+// screen scrolls up to it. Picking a time clears it.
+// ========================================
+
+function showBookingTimeFirstError(
+    then
+) {
+
+    if (!bookingTime) {
+        return;
+    }
+
+    if (!document.getElementById("booking-time-first-css")) {
+        const style = document.createElement("style");
+        style.id = "booking-time-first-css";
+        style.textContent = `
+            .booking-time-first { margin: 8px 2px 0; color: #D93025; font-size: 15px; font-weight: 700; line-height: 1.35; }
+            body.client-portal-page #booking-form #time-window-wrapper.booking-time-missing > #time-window-label { color: #D93025 !important; }
+            body.client-portal-page #booking-form #booking-time-windows .booking-time-row > .is-wrong,
+            body.client-portal-page #booking-form #booking-time-windows .booking-time-row > .is-wrong:focus,
+            body.client-portal-page #booking-form #booking-time-windows .booking-time-row > .is-wrong:focus-visible,
+            body.client-portal-page #booking-form #booking-time-windows select.booking-field-error { border-color: #D93025 !important; background-color: #FFF5F4 !important; box-shadow: 0 0 0 3px rgba(217, 48, 37, .16) !important; outline: none !important; }
+            .booking-shake { animation: booking-shake .42s ease; }
+            @keyframes booking-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-7px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+            @media (prefers-reduced-motion: reduce) { .booking-shake { animation: none; } }
+        `;
+        document.head.appendChild(style);
+    }
+
+    const wrapper =
+        document.getElementById("time-window-wrapper");
+
+    const label =
+        String(document.getElementById("time-window-label")?.textContent || "").trim();
+
+    const what =
+        /start/i.test(label) ? "a start time"
+            : /block/i.test(label) ? "a time block"
+                : "a time window";
+
+    bookingTime.classList.add("booking-field-error");
+    bookingTime.setAttribute("aria-invalid", "true");
+
+    // the app's own time button sits right before the list it fills in (client-polish.js)
+    const shown =
+        bookingTime.previousElementSibling?.classList?.contains("pis-cp-pick")
+            ? bookingTime.previousElementSibling
+            : bookingTime;
+
+    shown.classList.add("is-wrong");
+    wrapper?.classList.add("booking-time-missing");
+
+    const text = `Choose ${what} first.`;     // short enough for one line on a small phone
+
+    // one message, under the field: the app's own form errors (form-errors.js) when it is on the page
+    if (window.PisFormErrors?.show) {
+        document.getElementById("booking-time-first")?.remove();
+        window.PisFormErrors.show(bookingTime, text, { scroll: false, focus: false });
+    } else {
+        let note = document.getElementById("booking-time-first");
+        if (!note) {
+            note = document.createElement("p");
+            note.id = "booking-time-first";
+            note.className = "booking-time-first";
+            note.setAttribute("role", "alert");
+        }
+        const row = bookingTime.closest(".booking-time-row") || bookingTime;
+        if (row.nextElementSibling !== note) {
+            row.after(note);
+        }
+        note.textContent = text;
+    }
+
+    shown.classList.remove("booking-shake");
+    void shown.offsetWidth;
+    shown.classList.add("booking-shake");
+
+    (wrapper || shown).scrollIntoView({
+        behavior:
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+        block: "center"
+    });
+
+    try {
+        shown.focus({ preventScroll: true });
+    } catch (error) {
+        // not focusable right now
+    }
+
+}
+
+
+function clearBookingTimeFirstError() {
+
+    const wasShown =
+        document.getElementById("time-window-wrapper")?.classList.contains("booking-time-missing");
+
+    document.getElementById("booking-time-first")?.remove();
+
+    if (wasShown && bookingTime) {
+        window.PisFormErrors?.clear?.(bookingTime);
+    }
+
+    document.getElementById("time-window-wrapper")?.classList.remove("booking-time-missing");
+
+    if (!bookingTime) {
+        return;
+    }
+
+    bookingTime.classList.remove("booking-field-error");
+    bookingTime.removeAttribute("aria-invalid");
+
+    const shown = bookingTime.previousElementSibling;
+
+    if (shown?.classList?.contains("pis-cp-pick")) {
+        shown.classList.remove("is-wrong", "booking-shake");
+    }
 
 }
 
@@ -15312,6 +15461,8 @@ async function submitBoardingBooking(
 // ========================================
 
 function resetBookingForm() {
+
+    clearBookingTimeFirstError();
 
     // ========================================
     // CLEAR BOOKING SELECTION STATE

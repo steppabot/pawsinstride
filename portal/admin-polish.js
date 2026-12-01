@@ -224,6 +224,10 @@
         body.pis-polish #admin-calendar-grid .upcoming-calendar-selected { background: linear-gradient(135deg, #1f74be, #17609f) !important; border-color: #17609f !important; box-shadow: 0 4px 10px rgba(23, 96, 159, .28) !important; }
         body.pis-polish #admin-calendar-grid .upcoming-calendar-selected .upcoming-day-number { font-weight: 800 !important; color: #fff !important; }
         body.pis-polish #admin-calendar-grid .upcoming-calendar-selected .upcoming-service-count { background: #fff !important; color: #17609f !important; }
+        /* a finished day stays green when it is the selected day */
+        body.pis-polish #admin-calendar-grid .upcoming-calendar-completed.upcoming-calendar-selected { background: linear-gradient(135deg, #1f8a48, #17733a) !important; border-color: #17733a !important; box-shadow: 0 4px 10px rgba(23, 115, 58, .28) !important; }
+        body.pis-polish #admin-calendar-grid .upcoming-calendar-completed.upcoming-calendar-selected .upcoming-day-number { color: #fff !important; }
+        body.pis-polish #admin-calendar-grid .upcoming-calendar-completed.upcoming-calendar-selected .upcoming-service-count { background: #fff !important; color: #17733a !important; }
         /* the day */
         body.pis-polish .admin-selected-day { margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; }
         body.pis-polish .admin-selected-day-heading { display: flex !important; flex-direction: row !important; align-items: baseline !important; justify-content: space-between !important; gap: 10px; margin: 6px 4px 8px !important; padding: 0 !important; border: 0 !important; }

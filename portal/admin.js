@@ -592,6 +592,9 @@ async function loadAdminDashboard(options = {}) {
     
     let businessDataLoadedFromServer =
         false;
+
+    const visitsLoadAskedAt =
+        Date.now();
     
     
     const [
@@ -739,9 +742,17 @@ async function loadAdminDashboard(options = {}) {
             [];
     
     
+        const visitsBeforeLoad =
+            new Map((allVisits || []).map(visit => [String(visit.id), visit]));
+
         allVisits =
             visitsResult.data ||
             [];
+
+        keepAdminVisitsChangedSince(
+            visitsBeforeLoad,
+            visitsLoadAskedAt
+        );
     
     
         allHouseholds =
@@ -1519,6 +1530,8 @@ async function refreshAdminFocusDays() {
     adminFocusRefreshRunning = true;
     adminFocusRefreshAt = Date.now();
 
+    const visitsAskedAt = adminFocusRefreshAt;
+
     const userId =
         currentUser.id;
 
@@ -1565,7 +1578,11 @@ async function refreshAdminFocusDays() {
             return;
         }
 
-        // Those days' visits: take the server's copy.
+        // Those days' visits: take the server's copy
+        // (except any changed on this phone since this refresh left).
+        const visitsBeforeRefresh =
+            new Map((allVisits || []).map(visit => [String(visit.id), visit]));
+
         allVisits =
             allVisits
                 .filter(visit =>
@@ -1577,7 +1594,13 @@ async function refreshAdminFocusDays() {
                     String(a.visit_date || "").localeCompare(String(b.visit_date || ""))
                 );
 
+        keepAdminVisitsChangedSince(
+            visitsBeforeRefresh,
+            visitsAskedAt
+        );
+
         reapplyAdminPendingVisitChanges();
+        keepAdminSavedVisitsCurrent();
 
         // Their walks too, keeping any walk still on this phone.
         const onThisPhone = walk =>
@@ -5472,10 +5495,34 @@ adminDayServicesContainer?.addEventListener(
 
         try {
 
+            // This phone may have an old copy. While "Start this visit?" is
+            // up, look at the server: if the visit is already checked in,
+            // the question closes and the phone shows the real check-in.
+            let alreadyCheckedIn = false;
+
+            const lookAtServer =
+                action === "check-in" ? showAdminVisitAlreadyCheckedIn
+                : action === "finish" ? showAdminVisitAlreadyFinished
+                : null;
+
+            if (lookAtServer) {
+                void lookAtServer(visitId).then(shown => {
+                    if (!shown) {
+                        return;
+                    }
+                    alreadyCheckedIn = true;
+                    const question =
+                        document.getElementById("admin-visit-action-confirm");
+                    if (question?.open) {
+                        question.close("already");
+                    }
+                });
+            }
+
             const confirmed =
                 await confirmAdminVisitAction(action, visitId);
 
-            if (!confirmed) {
+            if (!confirmed || alreadyCheckedIn) {
                 return;
             }
 
@@ -5915,6 +5962,221 @@ function clearPendingVisitCheckIn(
 }
 
 
+// ========================================
+// ALREADY CHECKED IN ON THE SERVER
+// ========================================
+// A phone can have an old copy of a visit (a team member's phone,
+// for example, after a refresh that came back late). Before starting
+// a visit again, look at the server: if it is already checked in,
+// show that, and never replace an earlier check-in time.
+// ========================================
+
+async function fetchAdminVisitFromServer(
+    visitId,
+    waitMs
+) {
+
+    const {
+        data,
+        error
+    } = await withWalkNetworkTimeout(
+        supabaseClient
+            .from("visits")
+            .select("*")
+            .eq("id", visitId)
+            .maybeSingle(),
+        waitMs
+    );
+
+    if (error) {
+        throw error;
+    }
+
+    return data || null;
+
+}
+
+
+function isAdminVisitAlreadyStarted(
+    visit
+) {
+
+    return Boolean(visit?.checked_in_at) &&
+        !visit.completed_at &&
+        String(visit.status || "").toLowerCase() !== "cancelled";
+
+}
+
+
+function adminCheckInClock(
+    value
+) {
+
+    return new Date(value).toLocaleTimeString("en-US", {
+        timeZone: "America/Chicago",
+        hour: "numeric",
+        minute: "2-digit"
+    });
+
+}
+
+
+// true when the visit was already checked in (shown, nothing else to do)
+async function showAdminVisitAlreadyCheckedIn(
+    visitId
+) {
+
+    if (
+        navigator.onLine === false ||
+        loadPendingVisitCheckIn(visitId) ||
+        loadPendingVisitFinish(visitId)
+    ) {
+        return false;
+    }
+
+    let onServer = null;
+
+    try {
+        onServer = await fetchAdminVisitFromServer(visitId, 4000);
+    } catch (error) {
+        return false;     // no answer: check in as usual (it uploads when it can)
+    }
+
+    if (
+        !isAdminVisitAlreadyStarted(onServer) ||
+        loadPendingVisitCheckIn(visitId)      // Start Visit was tapped meanwhile: the upload keeps the earlier time
+    ) {
+        return false;
+    }
+
+    replaceAdminVisit(onServer);
+    renderAdminCalendar();
+    renderAdminDayServices();
+
+    window.pisNotice?.(
+        `Already checked in at ${adminCheckInClock(onServer.checked_in_at)}. The visit timer is running.`,
+        "info"
+    );
+
+    return true;
+
+}
+
+
+function isAdminVisitAlreadyFinished(
+    visit
+) {
+
+    return String(visit?.status || "").toLowerCase() === "completed" &&
+        Boolean(visit.completed_at);
+
+}
+
+
+// the earlier of two times (either may be missing)
+function earlierAdminTime(
+    first,
+    second
+) {
+
+    if (!first) {
+        return second || null;
+    }
+
+    if (!second) {
+        return first;
+    }
+
+    return Date.parse(first) <= Date.parse(second)
+        ? first
+        : second;
+
+}
+
+
+// true when the visit was already finished (shown, nothing else to do)
+async function showAdminVisitAlreadyFinished(
+    visitId
+) {
+
+    if (
+        navigator.onLine === false ||
+        loadPendingVisitCheckIn(visitId) ||
+        loadPendingVisitFinish(visitId)
+    ) {
+        return false;
+    }
+
+    let onServer = null;
+
+    try {
+        onServer = await fetchAdminVisitFromServer(visitId, 4000);
+    } catch (error) {
+        return false;     // no answer: finish as usual (the upload keeps the earlier time)
+    }
+
+    if (
+        !isAdminVisitAlreadyFinished(onServer) ||
+        loadPendingVisitFinish(visitId)       // Finish Visit was tapped meanwhile: the upload keeps the earlier time
+    ) {
+        return false;
+    }
+
+    replaceAdminVisit(onServer);
+    renderAdminCalendar();
+    renderAdminDayServices();
+
+    window.pisNotice?.(
+        `Already finished at ${adminCheckInClock(onServer.completed_at)}.`,
+        "info"
+    );
+
+    return true;
+
+}
+
+
+// The copy a reopened app shows first (fast start) is kept current after
+// every check-in, finish and refresh. Before, it was only saved on a full
+// load, so a phone reopened during a visit could show it as not started.
+var adminSavedVisitsTimer =
+    null;
+
+function keepAdminSavedVisitsCurrent() {
+
+    clearTimeout(adminSavedVisitsTimer);
+
+    adminSavedVisitsTimer = setTimeout(() => {
+
+        try {
+
+            const key =
+                "paws-in-stride-admin-offline-data";
+
+            const saved =
+                JSON.parse(localStorage.getItem(key) || "null");
+
+            if (
+                !saved ||
+                !Array.isArray(saved.visits) ||
+                !Array.isArray(allVisits) ||
+                !allVisits.length
+            ) {
+                return;
+            }
+
+            saved.visits = allVisits;
+            localStorage.setItem(key, JSON.stringify(saved));
+
+        } catch (error) {
+            console.warn("Saved copy not updated:", error);
+        }
+
+    }, 1000);
+
+}
+
+
 async function syncPendingVisitCheckIn(
     visitId,
     shouldRender = true
@@ -5946,6 +6208,35 @@ async function syncPendingVisitCheckIn(
 
 
     try {
+
+
+        // Already checked in earlier on the server (this phone had an old
+        // copy): keep that first check-in time.
+        const onServer =
+            await fetchAdminVisitFromServer(visitId, 20000);
+
+        if (
+            isAdminVisitAlreadyStarted(onServer) &&
+            Date.parse(onServer.checked_in_at) <
+                Date.parse(pendingCheckIn.checked_in_at)
+        ) {
+
+            replaceAdminVisit(onServer);
+            clearPendingVisitCheckIn(visitId);
+
+            if (shouldRender) {
+                renderAdminCalendar();
+                renderAdminDayServices();
+            }
+
+            window.pisNotice?.(
+                `Already checked in at ${adminCheckInClock(onServer.checked_in_at)}, so that time was kept.`,
+                "info"
+            );
+
+            return true;
+
+        }
 
 
         const {
@@ -10272,36 +10563,78 @@ async function syncPendingVisitFinish(
 
     try {
 
+        // This phone may have had an old copy, or someone else finished the
+        // visit meanwhile: never move the check-in or finish time later
+        // than the server already has.
+        let onServer = null;
 
-        const {
+        try {
+            onServer = await fetchAdminVisitFromServer(visit.id, 20000);
+        } catch (lookError) {
+            if (isWalkNetworkError(lookError)) {
+                throw lookError;     // waits for a connection (below)
+            }
+            onServer = null;
+        }
 
-            data,
-            error
+        const checkedInAt =
+            earlierAdminTime(
+                onServer?.checked_in_at,
+                pendingFinish.checked_in_at
+            );
 
-        } = await withWalkNetworkTimeout(
+        const finishedOnServer =
+            isAdminVisitAlreadyFinished(onServer);
+
+        const completedAt =
+            finishedOnServer
+                ? earlierAdminTime(onServer.completed_at, pendingFinish.completed_at)
+                : pendingFinish.completed_at;
+
+        const keptServerFinish =
+            finishedOnServer &&
+            completedAt === onServer.completed_at;
+
+        let data = onServer;
+
+        if (
+            !keptServerFinish ||
+            checkedInAt !== onServer.checked_in_at
+        ) {
+
+            const result = await withWalkNetworkTimeout(
                 supabaseClient
                     .from("visits")
                     .update({
                         status:
                             "completed",
 
-                    checked_in_at:
-                        pendingFinish
-                            .checked_in_at,
+                        checked_in_at:
+                            checkedInAt,
 
-                    completed_at:
-                        pendingFinish
-                            .completed_at
+                        completed_at:
+                            completedAt
 
-                })
-                .eq("id", visit.id)
+                    })
+                    .eq("id", visit.id)
                     .select("*")
                     .single(),
                 20000
             );
 
-        if (error) {
-            throw error;
+            if (result.error) {
+                throw result.error;
+            }
+
+            data = result.data;
+
+        }
+
+        if (keptServerFinish) {
+            window.pisNotice?.(
+                `Already finished at ${adminCheckInClock(completedAt)}, so that time was kept.`,
+                "info"
+            );
         }
 
 
@@ -10860,10 +11193,48 @@ async function reopenVisit(
 // REPLACE VISIT IN LOCAL STATE
 // ========================================
 
+// ========================================
+// A REFRESH THAT LEFT BEFORE A CHANGE ON THIS PHONE
+// ========================================
+// Check In (or Finish, Undo...) while a refresh is already on its way:
+// the server may have read the visit before the change saved, and that
+// answer arrives after it. For a visit changed on this phone after a
+// refresh started, that refresh keeps this phone's copy (the next
+// refresh brings the server's copy, with the change in it). Without
+// this, the Visit In Progress card went away for a moment right after
+// Check In and came back with the next refresh.
+// ========================================
+
+var adminVisitChangedHereAt =
+    new Map();
+
+function keepAdminVisitsChangedSince(
+    before,
+    startedAt
+) {
+
+    if (!adminVisitChangedHereAt.size) {
+        return;
+    }
+
+    allVisits =
+        allVisits.map(visit => {
+            const key = String(visit.id);
+            const changedAt = adminVisitChangedHereAt.get(key);
+            return changedAt && changedAt >= startedAt && before.has(key)
+                ? before.get(key)
+                : visit;
+        });
+
+}
+
+
 function replaceAdminVisit(updatedVisit) {
+    adminVisitChangedHereAt.set(String(updatedVisit.id), Date.now());
     allVisits = allVisits.map(visit =>
         String(visit.id) === String(updatedVisit.id) ? updatedVisit : visit
     );
+    keepAdminSavedVisitsCurrent();
     syncAdminSavedRoute();
     void refreshAdminDriveEstimates(true);
     if (activeAdminScreen === 'home') {

@@ -466,7 +466,18 @@
 
     async function open(visitId) {
         if (editor) { editor.dialog.focus(); return; }
-        const visit = findVisit(visitId);
+        let visit = findVisit(visitId);
+        // This phone's copy may be old: ask the server before saying "check in first".
+        if (!canView(visit) && typeof fetchAdminVisitFromServer === 'function') {
+            try {
+                const onServer = await fetchAdminVisitFromServer(visitId, 6000);
+                if (canView(onServer)) {
+                    if (typeof replaceAdminVisit === 'function') replaceAdminVisit(onServer);
+                    if (typeof renderAdminDayServices === 'function') renderAdminDayServices();
+                    visit = findVisit(visitId) || onServer;
+                }
+            } catch (error) { /* no answer: go by this phone's copy */ }
+        }
         if (!canView(visit)) throw new Error('Check in to the sit first. Updates can be sent during the sit and up to 12 hours after.');
         const viewOnly = isDone(visit);
         const canAdd = canUpdate(visit);

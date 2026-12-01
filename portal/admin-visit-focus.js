@@ -154,8 +154,9 @@
   try { return typeof formatStatus === 'function' ? formatStatus(value) : String(value || ''); } catch { return String(value || ''); }
  }
 
+ // cancelled visits open too (to see who it was)
  function canFocus(visit) {
-  return Boolean(visit && !isCancelled(visit));
+  return Boolean(visit);
  }
 
  const isPickupCard = card => /pickup/i.test(card?.querySelector('.admin-service-top h5')?.textContent || '');
@@ -345,6 +346,7 @@
    .pis-pill { font-size: 12px; font-weight: 700; border-radius: 999px; padding: 4px 10px; color: #46617d; background: #eef4fb; white-space: nowrap; }
    .pis-pill-checked_in { color: #8a5200; background: #fbe3b8; }
    .pis-pill-completed { color: #1f7a3a; background: #e3f3e6; }
+   .pis-pill-cancelled { color: #c62828; background: #fdecea; }
    .pis-pets { display: flex; gap: 8px; flex-wrap: wrap; }
    .pis-pet { font-size: 15px; font-weight: 700; background: #eef4fb; border-radius: 999px; padding: 6px 14px; }
    .pis-quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -443,7 +445,6 @@
     margin: 0 !important; padding: 0 !important; text-align: left !important; cursor: pointer !important;
     font-family: inherit !important; color: inherit !important;
    }
-   #admin-day-services .pis-row.is-cancelled button.pis-row-main { cursor: default !important; }
    #admin-day-services .pis-row-main > span { display: block !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
    #admin-day-services .pis-row-meta {
     display: flex !important; align-items: center !important; gap: 8px !important; flex-wrap: wrap !important;
@@ -835,7 +836,9 @@
    if (walkLive || boardingState(card) === 'checked_in') timerEl.classList.add('is-live');
    return;
   }
-  if (p.state === 'checked_in' && visit.checked_in_at) {
+  if (isCancelled(visit)) {
+   timerEl.textContent = 'Cancelled';
+  } else if (p.state === 'checked_in' && visit.checked_in_at) {
    timerEl.textContent = `Visit time ${formatClock((Date.now() - Date.parse(visit.checked_in_at)) / 1000)}`;
    timerEl.classList.add('is-live');
   } else if (p.state === 'completed' && phoneReport()) {
@@ -1031,7 +1034,8 @@
   let action = null;
   const startBtn = card.querySelector('button[data-boarding-action="start"]');
   const endBtn = card.querySelector('button[data-boarding-action="end"]');
-  if (!cancelled) {
+  if (cancelled) action = { label: 'View', secondary: true, run: () => openFocus(visit.id, pickup) };
+  else {
    if (startBtn && !startBtn.disabled) action = { label: 'Start Boarding', run: () => startBtn.click() };
    else if (endBtn && !endBtn.disabled) action = { label: 'End Boarding', run: () => endBtn.click() };
    else if (state === 'completed') action = { label: 'View', secondary: true, run: () => openFocus(visit.id, pickup) };
@@ -1043,14 +1047,14 @@
   row.className = `pis-row ${rowClass} kind-boarding`;
   row.innerHTML = `
    <div class="pis-row-icon" aria-hidden="true">${ICONS.moon}${statusBadge ? `<span class="pis-row-status">${statusBadge}</span>` : ''}</div>
-   <button type="button" class="pis-row-main"${cancelled ? ' disabled' : ''} aria-label="Open ${esc(title)} for ${esc(clientName)}">
+   <button type="button" class="pis-row-main" aria-label="Open ${esc(title)} for ${esc(clientName)}">
     <span class="pis-row-meta">${meta}</span>
     <span class="pis-row-title">${esc(title)}</span>
     <span class="pis-row-sub">${esc(sub)}</span>
    </button>
    ${action ? `<button type="button" class="pis-row-action${action.secondary ? ' is-secondary' : ''}">${esc(action.label)}</button>` : ''}`;
 
-  if (!cancelled) row.querySelector('.pis-row-main').addEventListener('click', () => openFocus(visit.id, pickup));
+  row.querySelector('.pis-row-main').addEventListener('click', () => openFocus(visit.id, pickup));
   if (action) row.querySelector('.pis-row-action').addEventListener('click', event => { event.stopPropagation(); action.run(); });
 
   card.classList.add('pis-compact');
@@ -1103,6 +1107,8 @@
      : { label: 'Open', run: () => openFocus(visit.id) };
    } else if (state === 'checked_in') {
     action = { label: 'Open', run: () => openFocus(visit.id) };
+   } else if (state === 'cancelled') {
+    action = { label: 'View', secondary: true, run: () => openFocus(visit.id) };
    } else if (state === 'completed') {
     const reportButton = card.querySelector('button[data-visit-report-open]');
     action = reportButton && /add/i.test(reportButton.textContent || '')
@@ -1114,14 +1120,14 @@
    row.className = `pis-row ${rowClass} kind-${kind}`;
    row.innerHTML = `
     <div class="pis-row-icon" aria-hidden="true">${kindIcon}${statusBadge ? `<span class="pis-row-status">${statusBadge}</span>` : ''}</div>
-    <button type="button" class="pis-row-main"${cancelled ? ' disabled' : ''} aria-label="Open ${esc(shortService(visit))} for ${esc(clientName)}">
+    <button type="button" class="pis-row-main" aria-label="Open ${esc(shortService(visit))} for ${esc(clientName)}">
      <span class="pis-row-meta">${meta}</span>
      <span class="pis-row-title">${esc(shortService(visit))}</span>
      <span class="pis-row-sub">${sub}</span>
     </button>
     ${action ? `<button type="button" class="pis-row-action${action.secondary ? ' is-secondary' : ''}">${esc(action.label)}</button>` : ''}`;
 
-   if (!cancelled) row.querySelector('.pis-row-main').addEventListener('click', () => openFocus(visit.id));
+   row.querySelector('.pis-row-main').addEventListener('click', () => openFocus(visit.id));
    if (action) row.querySelector('.pis-row-action').addEventListener('click', event => { event.stopPropagation(); action.run(); });
 
    card.classList.add('pis-compact');
