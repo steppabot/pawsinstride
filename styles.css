@@ -7068,6 +7068,359 @@ html {
 
 }
 
+/* ========================================
+   CHRISTMAS GARLAND — PHONES
+   On phones the strip above the logo is filled
+   edge to edge with an evergreen garland (bows,
+   berries, ornaments) with twinkling lights woven
+   in. The lights along the bottom of the header
+   move into the garland. Desktop keeps the holly
+   corners and the bottom lights.
+   Art: images/holiday/garland-lights.svg
+======================================== */
+
+@media (max-width: 900px) {
+
+    .site-header-v2:has(> .header-christmas:not([hidden]))
+    > .site-header-v2-inner {
+        padding-top: 40px;
+    }
+
+    .site-header-v2 > .header-christmas-holly {
+        height: 46px;
+        bottom: auto;
+
+        background-image: url("/images/holiday/garland-lights.svg");
+        background-repeat: repeat-x;
+        background-position: 0 -2px;
+        background-size: 260px 46px;
+    }
+
+    .header-christmas-holly > svg,
+    .site-header-v2 > .header-christmas {
+        display: none;
+    }
+
+}
+
+/* No twinkling for people who turn motion off. */
+@media (max-width: 900px) and (prefers-reduced-motion: reduce) {
+
+    .site-header-v2 > .header-christmas-holly {
+        background-image: url("/images/holiday/garland-lights-still.svg");
+    }
+
+}
+
+/* ========================================
+   END CHRISTMAS GARLAND — PHONES
+======================================== */
+
+/* ========================================
+   THANKSGIVING FALLING LEAVES — PHONES
+   On phones the leaves fall through the whole
+   header, behind the logo and buttons, and land
+   in a small pile along the bottom edge. No
+   extra strip. Desktop keeps the corner art.
+   Art: images/holiday/t-header-*.svg
+======================================== */
+
+@media (max-width: 900px) {
+
+    .site-header-v2:has(> .header-thanksgiving:not([hidden]))
+    > .site-header-v2-inner {
+        padding-top: 0;
+    }
+
+    /* -1 = above the header's white, behind the logo and buttons */
+    .site-header-v2 > .header-thanksgiving {
+        inset: 0;
+        height: auto;
+        z-index: -1;
+        pointer-events: none;
+
+        background-image: url("/images/holiday/t-header-leaves.svg");
+        background-repeat: no-repeat;
+        background-position: center top;
+        background-size: 900px 80px;
+    }
+
+    .header-thanksgiving > svg {
+        display: none;
+    }
+
+    /* The leaf pile along the bottom edge */
+    .site-header-v2:has(> .header-thanksgiving:not([hidden]))::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 16px;
+        z-index: -1;
+        pointer-events: none;
+
+        background-image: url("/images/holiday/t-header-pile.svg");
+        background-repeat: repeat-x;
+        background-size: 260px 16px;
+    }
+
+}
+
+/* No falling for people who turn motion off. */
+@media (max-width: 900px) and (prefers-reduced-motion: reduce) {
+
+    .site-header-v2 > .header-thanksgiving {
+        background-image: url("/images/holiday/t-header-leaves-still.svg");
+    }
+
+}
+
+/* ========================================
+   END THANKSGIVING FALLING LEAVES — PHONES
+======================================== */
+
+/* ========================================
+   HALLOWEEN BATS — PHONES
+   On phones bats fly through the whole header,
+   behind the logo and buttons, over a row of
+   flickering jack-o'-lanterns along the bottom.
+   No extra strip. Desktop keeps the corner art.
+   Art: images/holiday/h-header-*.svg
+======================================== */
+
+@media (max-width: 900px) {
+
+    .site-header-v2:has(> .header-halloween:not([hidden]))
+    > .site-header-v2-inner {
+        padding-top: 0;
+    }
+
+    /* -1 = above the header's white, behind the logo and buttons */
+    .site-header-v2 > .header-halloween {
+        inset: 0;
+        height: auto;
+        z-index: -1;
+        pointer-events: none;
+
+        background-image: url("/images/holiday/h-header-bats.svg");
+        background-repeat: no-repeat;
+        background-position: center top;
+        background-size: 900px 80px;
+    }
+
+    .header-halloween > svg {
+        display: none;
+    }
+
+    /* The jack-o'-lantern row along the bottom edge */
+    .site-header-v2:has(> .header-halloween:not([hidden]))::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 18px;
+        z-index: -1;
+        pointer-events: none;
+
+        background-image: url("/images/holiday/h-header-pumpkins.svg");
+        background-repeat: repeat-x;
+        background-size: 260px 18px;
+    }
+
+}
+
+/* No flying or flickering for people who turn motion off. */
+@media (max-width: 900px) and (prefers-reduced-motion: reduce) {
+
+    .site-header-v2 > .header-halloween {
+        background-image: url("/images/holiday/h-header-bats-still.svg");
+    }
+
+    .site-header-v2:has(> .header-halloween:not([hidden]))::before {
+        background-image: url("/images/holiday/h-header-pumpkins-still.svg");
+    }
+
+}
+
+/* ========================================
+   END HALLOWEEN BATS — PHONES
+======================================== */
+
+/* ========================================
+   HOLIDAY HEADERS — DESKTOP
+   Same as phones, sized for big screens.
+   Christmas: the garland with twinkling lights
+   across the top. Thanksgiving leaves and
+   Halloween bats move behind the logo, menu and
+   buttons, with a leaf pile / jack-o'-lantern
+   row along the bottom.
+======================================== */
+
+@media (min-width: 901px) {
+
+    /* Christmas */
+    .site-header-v2:has(> .header-christmas:not([hidden]))
+    > .site-header-v2-inner {
+        padding-top: 40px;
+    }
+
+    .site-header-v2 > .header-christmas-holly {
+        height: 46px;
+        bottom: auto;
+
+        background-image: url("/images/holiday/garland-lights.svg");
+        background-repeat: repeat-x;
+        background-position: 0 -2px;
+        background-size: 260px 46px;
+    }
+
+    .header-christmas-holly > svg,
+    .site-header-v2 > .header-christmas {
+        display: none;
+    }
+
+    /* Thanksgiving */
+    .site-header-v2 > .header-thanksgiving {
+        inset: 0;
+        height: auto;
+        z-index: -1;
+        pointer-events: none;
+
+        background-image: url("/images/holiday/t-header-leaves-desktop.svg");
+        background-repeat: repeat-x;
+        background-position: center top;
+        background-size: 1920px 106px;
+    }
+
+    .header-thanksgiving > svg {
+        display: none;
+    }
+
+    .site-header-v2:has(> .header-thanksgiving:not([hidden]))::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 22px;
+        z-index: -1;
+        pointer-events: none;
+
+        background-image: url("/images/holiday/t-header-pile.svg");
+        background-repeat: repeat-x;
+        background-size: 364px 22px;
+    }
+
+    /* Halloween */
+    .site-header-v2 > .header-halloween {
+        inset: 0;
+        height: auto;
+        z-index: -1;
+        pointer-events: none;
+
+        background-image: url("/images/holiday/h-header-bats-desktop.svg");
+        background-repeat: repeat-x;
+        background-position: center top;
+        background-size: 1920px 106px;
+    }
+
+    .header-halloween > svg {
+        display: none;
+    }
+
+    .site-header-v2:has(> .header-halloween:not([hidden]))::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 25px;
+        z-index: -1;
+        pointer-events: none;
+
+        background-image: url("/images/holiday/h-header-pumpkins.svg");
+        background-repeat: repeat-x;
+        background-size: 364px 25px;
+    }
+
+}
+
+/* Still versions for people who turn motion off. */
+@media (min-width: 901px) and (prefers-reduced-motion: reduce) {
+
+    .site-header-v2 > .header-christmas-holly {
+        background-image: url("/images/holiday/garland-lights-still.svg");
+    }
+
+    .site-header-v2 > .header-thanksgiving {
+        background-image: url("/images/holiday/t-header-leaves-desktop-still.svg");
+    }
+
+    .site-header-v2 > .header-halloween {
+        background-image: url("/images/holiday/h-header-bats-desktop-still.svg");
+    }
+
+    .site-header-v2:has(> .header-halloween:not([hidden]))::before {
+        background-image: url("/images/holiday/h-header-pumpkins-still.svg");
+    }
+
+}
+
+/* ========================================
+   END HOLIDAY HEADERS — DESKTOP
+======================================== */
+
+/* ========================================
+   CHRISTMAS WREATHS — WIDE SCREENS
+   A wreath hangs from the garland on each side,
+   in the empty space left of the logo and right
+   of the buttons. Only where there is room.
+   Art: images/holiday/wreath-low.svg
+======================================== */
+
+@media (min-width: 1200px) {
+
+    .site-header-v2:has(> .header-christmas:not([hidden]))::before,
+    .site-header-v2:has(> .header-christmas:not([hidden]))::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        width: 80px;
+        height: 136px;
+        z-index: -1;
+        pointer-events: none;
+
+        background-image: url("/images/holiday/wreath-low.svg");
+        background-repeat: no-repeat;
+        background-position: center top;
+        background-size: contain;
+    }
+
+    .site-header-v2:has(> .header-christmas:not([hidden]))::before {
+        left: calc((100% - 940px) / 4 - 40px);
+    }
+
+    .site-header-v2:has(> .header-christmas:not([hidden]))::after {
+        right: calc((100% - 940px) / 4 - 40px);
+    }
+
+}
+
+@media (min-width: 1200px) and (prefers-reduced-motion: reduce) {
+
+    .site-header-v2:has(> .header-christmas:not([hidden]))::before,
+    .site-header-v2:has(> .header-christmas:not([hidden]))::after {
+        background-image: url("/images/holiday/wreath-low-still.svg");
+    }
+
+}
+
+/* ========================================
+   END CHRISTMAS WREATHS — WIDE SCREENS
+======================================== */
+
 /* =========================
    LOCAL GUIDE PAGES + RESOURCE LINKS
    Paste at the VERY BOTTOM of styles.css.
