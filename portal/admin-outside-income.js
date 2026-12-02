@@ -508,7 +508,7 @@
                     <div class="poi-row2">
                         <label class="poi-field"><span>Started</span>
                             <input type="date" name="start" value="${esc(r.start_date)}"></label>
-                        <label class="poi-field"><span>Ended <small>(blank if still going)</small></span>
+                        <label class="poi-field"><span>Ended <small data-poi-end-hint${r.end_date ? ' hidden' : ''}>(blank if still going)</small><button type="button" class="poi-date-clear" data-poi-end-clear aria-label="Clear the end date"${r.end_date ? '' : ' hidden'}>Clear</button></span>
                             <input type="date" name="end" value="${esc(r.end_date || '')}"></label>
                     </div>
                     <div class="poi-field"><span id="poi-days-label">${esc(words(r).days)}</span>
@@ -537,12 +537,27 @@
 
         const formEl = wrap.querySelector('form');
         wrap.addEventListener('click', onEditorClick);
+        // iPhone's date box can't be emptied once a date is picked: Clear does it
+        const endClear = formEl.querySelector('[data-poi-end-clear]');
+        const endHint = formEl.querySelector('[data-poi-end-hint]');
+        const showEndClear = () => { endClear.hidden = !field('end').value; endHint.hidden = !endClear.hidden; };
+        endClear.addEventListener('click', e => {
+            e.preventDefault();
+            e.stopPropagation();
+            const end = field('end');
+            end.value = '';
+            end.dispatchEvent(new Event('input', { bubbles: true }));
+            end.dispatchEvent(new Event('change', { bubbles: true }));
+            showEndClear();
+        });
         formEl.addEventListener('input', e => {
+            if (e.target.name === 'end') showEndClear();
             hideError();
             if (e.target.name === 'start' || e.target.name === 'end') renderVisits();
             preview();
         });
         formEl.addEventListener('change', e => {
+            if (e.target.name === 'end') showEndClear();
             if (e.target.name === 'start' || e.target.name === 'end') { renderVisits(); preview(); }
             if (e.target.name === 'kind') { hideError(); applyKind(); renderVisits(); preview(); }
         });
@@ -871,6 +886,10 @@
     .poi-field small{font-size:11px;font-weight:600;letter-spacing:0;text-transform:none;color:#8293a2}
     .poi input[type=text],.poi input[type=number],.poi input[type=date]{display:block !important;width:100% !important;min-width:0 !important;height:48px !important;margin:0 !important;padding:0 12px !important;box-sizing:border-box !important;border:1px solid #c9d9ea !important;border-radius:12px !important;background:#fff !important;color:#183447 !important;font-family:inherit !important;font-size:16px !important;font-weight:700 !important;box-shadow:none !important;-webkit-appearance:none;appearance:none}
     .poi input[type=date]{line-height:46px !important;text-align:left !important}
+    .poi-row2 .poi-field > span:has(> .poi-date-clear:not([hidden])){flex-wrap:nowrap}
+    .poi .poi-row2:has([data-poi-end-clear]) .poi-field > span{min-height:26px !important}
+    .poi-date-clear{all:unset;margin-left:auto;display:inline-flex !important;align-items:center;justify-content:center;height:26px;padding:0 12px;box-sizing:border-box;border:1px solid #c8dce8;border-radius:8px;background:#f4f9fd;color:#1f63b8;font-family:inherit;font-size:13px;font-weight:800;letter-spacing:0;text-transform:none;cursor:pointer}
+    .poi-date-clear[hidden],.poi [data-poi-end-hint][hidden]{display:none !important}
     .poi input[type=date]::-webkit-date-and-time-value{min-height:0;margin:0;line-height:46px;text-align:left}
     .poi input[type=date]::-webkit-datetime-edit{padding:0;line-height:46px}
     .poi-row2 .poi-field{justify-content:flex-end}
