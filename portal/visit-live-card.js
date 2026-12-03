@@ -266,15 +266,42 @@
         if (!force && sig === lastSent) return;
         sending = true;
         try {
-            await native('sync', { cards, endOthers, userId: me() || '' });
+            // the cards go twice: as a list (Android) and as text (iPhone reads that, it's the surest)
+            const answer = await native('sync', { cards, cardsJson: JSON.stringify(cards), endOthers, userId: me() || '' });
             lastSent = sig;
             JSON.parse(shape).forEach(card => sentMeters.set(card.visitId, card.walkMeters));
+            report(cards, answer);
         } catch (error) {
             if (!/unavailable|timeout/i.test(String(error?.message || ''))) console.warn('Visit card:', error);
+            if (cards.length && !document.hidden) tell('The visit card couldn\u2019t reach the phone part of the app. Send Claude a screenshot of this.');
         } finally {
             sending = false;
             if (again) { again = false; schedule(); }
         }
+    }
+
+    // If a card should be showing and the phone says why it isn't, say so once (send Claude a screenshot).
+    const told = new Set();
+    function tell(text, type = 'error') {
+        if (told.has(text)) return;
+        told.add(text);
+        try { window.pisNotice?.(text, type, { duration: 8000 }); } catch { /* ignore */ }
+    }
+    function report(cards, answer) {
+        window.PisVisitCard && (window.PisVisitCard.last = answer);
+        if (platform !== 'ios' || !cards.length || !answer || typeof answer !== 'object' || !('count' in answer)) return;
+        if (answer.read === false || Number(answer.count) === 0) {
+            tell('The visit card couldn\u2019t be read by the phone part of the app. Send Claude a screenshot of this.');
+            return;
+        }
+        if (answer.enabled === false) {
+            tell('The visit card is off: turn on Live Activities in Settings > Paws in Stride.', 'info');
+            return;
+        }
+        (Array.isArray(answer.results) ? answer.results : []).forEach(line => {
+            const text = String(line);
+            if (/error|needs iOS/i.test(text)) tell(`The visit card didn\u2019t start (${text}). Send Claude a screenshot of this.`);
+        });
     }
 
     function schedule(delay = 60) {
