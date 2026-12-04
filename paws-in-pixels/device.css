@@ -746,3 +746,24 @@
 .meter-rack .need-tip { position:absolute; inset:0; padding:0; border:0;
   background:transparent; box-shadow:none; border-radius:2px; cursor:pointer }
 .need-tip:focus-visible {outline:2px solid currentColor}
+
+/* Keep the same scale from adoption through care. A full-height case
+   with upright ears needs ~660px. The earned charm adds another 50px. */
+@media (min-width:900px) and (min-height:680px) and (min-aspect-ratio:6/5) {
+  :root[data-skin] .pup-page .pet-table {
+    padding-block:max(4px, calc(8.5svh - 64px)) clamp(0px, 100svh - 740px, 24px);
+  }
+  .toy-shadow { bottom:-1% }
+  .pet-station {
+    width:438px;
+    --handheld-height:665px;
+    /* tan(atan2()) divides two lengths in browsers without typed division. */
+    transform:scale(clamp(.9, tan(atan2(100svh - 36px, var(--handheld-height))), 1.8));
+  }
+  .pet-feedback:has(#save-warning[hidden]) { min-height:0; margin:0 }
+  [data-mode=care] .pet-station:has(.pup-name-tag:not([hidden])) {
+    --handheld-height:715px; padding-bottom:50px;
+    margin-block:min(0px, calc(50svh - 355px));
+  }
+  .pet-station:has(#save-warning:not([hidden])) { transform:none }
+}
