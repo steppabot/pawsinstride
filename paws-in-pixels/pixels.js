@@ -350,16 +350,21 @@
   const layers = new WeakMap();
   const W=160, H=88, resolution=3;
   const roomImages = new Map();
+  const decodedRooms = new WeakSet();
 
+  // Safari can report a picture as loaded before it can be drawn, so wait for decode().
   function paintedRoom(light) {
     if (!roomImages.has(light)) {
       const image = new Image();
-      image.onload = () => window.dispatchEvent(new Event('pocket-art-ready'));
+      image.onload = () => {
+        const ready = () => { decodedRooms.add(image); window.dispatchEvent(new Event('pocket-art-ready')); };
+        (image.decode ? image.decode() : Promise.resolve()).then(ready, ready);
+      };
       roomImages.set(light, image);
       image.src = 'pup-art/room-' + light + '.webp';
     }
     const image = roomImages.get(light);
-    return image.complete && image.naturalWidth ? image : null;
+    return decodedRooms.has(image) && image.complete && image.naturalWidth ? image : null;
   }
   function rect(g,x,y,w,h,color) {
     g.fillStyle=color;g.fillRect(x,y,w,h);
@@ -490,9 +495,20 @@
     if (room.light !== light || room.name !== name) {
       const ctx = room.context;
       const letter = name.normalize('NFC').match(/[\p{L}\p{N}]/u)?.[0] || '';
+      ctx.clearRect(0,0,room.layer.width,room.layer.height);
       ctx.drawImage(painting,0,0,room.layer.width,room.layer.height);
+      // If the picture didn't make it into the cached room, don't keep a see-through room:
+      // show the plain room this time and build the decorated one again on the next frame.
+      if (!roomPainted(ctx)) {
+        room.light = null;
+        if ((room.retries = (room.retries || 0) + 1) <= 40) {
+          requestAnimationFrame(() => window.dispatchEvent(new Event('pocket-art-ready')));
+        }
+        return painting;
+      }
+      room.retries = 0;
       ctx.save();
-      window.ChristmasTree.draw(ctx,light,Array.from(letter.toUpperCase())[0] || '');
+      window.ChristmasTree.draw(ctx,light,Array.from(letter.toUpperCase())[0] || '',painting);
       ctx.restore();
       ctx.save();
       window.ChristmasWindow.draw(ctx,light);
@@ -503,10 +519,17 @@
     return room.layer;
   }
 
+  function roomPainted(ctx) {
+    try { return ctx.getImageData(1,1,1,1).data[3] > 0; } catch { return true; }
+  }
+
   function backdrop(canvas,g,light,holidayName) {
     const painting = paintedRoom(light);
     if (painting) {
-      g.drawImage(festiveRoom(canvas,painting,light,holidayName), 0, 0, W, H);
+      const room = festiveRoom(canvas,painting,light,holidayName);
+      // An opaque room first, so an earlier pup can never show through.
+      if (room !== painting) g.drawImage(painting, 0, 0, W, H);
+      g.drawImage(room, 0, 0, W, H);
       return;
     }
     let room=layers.get(canvas);

@@ -3,7 +3,7 @@
 
   // Render only when the room cache changes. Keep branches and ornaments on
   // the same two-pixel grid as the painted window and woodwork.
-  function draw(room, light, initial) {
+  function draw(room, light, initial, painting) {
     const layer = document.createElement('canvas');
     layer.width = 74; layer.height = 99;
     const g = layer.getContext('2d');
@@ -103,13 +103,17 @@
     }
 
     // Restore plain wall and boards from the same room and lighting variant.
+    // Copy from the room picture itself when it matches; some browsers mishandle
+    // a canvas drawing onto itself.
+    const wall = painting && painting.naturalWidth === room.canvas.width &&
+      painting.naturalHeight === room.canvas.height ? painting : room.canvas;
     room.save();
-    room.drawImage(room.canvas,232,0,106,194,356,0,106,194);
+    room.drawImage(wall,232,0,106,194,356,0,106,194);
     // Feather the seams in the sunrise and sunset wall washes.
     for(let i=1;i<=12;i++) {
       room.globalAlpha = (13-i)/13;
-      room.drawImage(room.canvas,232-i,0,1,194,356-i,0,1,194);
-      room.drawImage(room.canvas,337+i,0,1,194,461+i,0,1,194);
+      room.drawImage(wall,232-i,0,1,194,356-i,0,1,194);
+      room.drawImage(wall,337+i,0,1,194,461+i,0,1,194);
     }
     room.globalAlpha = 1;
     room.imageSmoothingEnabled=false;
