@@ -144,6 +144,15 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
 #startScreen{overflow:hidden}
 #startScreen .card{display:grid;grid-template-rows:minmax(0,1fr) auto;max-height:100%;min-height:0;flex:0 1 auto;gap:0;padding:0;overflow:hidden}
 .start-scroll{display:flex;flex-direction:column;gap:14px;min-height:0;overflow:auto;overscroll-behavior:contain;padding:18px 20px 4px}
+.start-mast{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px}
+.start-mast .brand{grid-column:2}
+.game-library{display:inline-flex;justify-self:start;align-items:center;justify-content:center;gap:6px;min-height:44px;max-width:100%;padding:6px 9px;border:2px solid var(--ink);border-radius:11px;background:#fff;color:var(--ink);box-shadow:0 2px 0 var(--ink);font:800 13px/1.15 var(--body);text-align:center;text-decoration:none}
+.game-library svg{width:14px;height:14px;flex:none}
+.game-library:hover{background:#ffefd6}
+.game-library:focus-visible{outline:3px solid var(--orange-deep);outline-offset:3px}
+.game-library:active{box-shadow:none;transform:translateY(2px)}
+@media(max-width:415px){.game-library{padding:5px 6px;font-size:12.5px;gap:4px}}
+@media(max-width:355px){.game-library{font-size:12px;padding-inline:3px}.game-library svg{display:none}}
 .start-scroll>*{flex-shrink:0}
 #startScreen .brand{width:60px}
 #startScreen h1{font-size:34px}
@@ -216,7 +225,13 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset
   <div class="overlay" id="startScreen">
     <div class="card">
       <div class="start-scroll">
-      <img class="brand" id="pisLogo" alt="Paws In Stride" src="leash-run/paws-logo.png">
+      <div class="start-mast">
+        <a class="game-library" href="/games.html">
+          <svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1.4"/><rect x="9" y="1" width="6" height="6" rx="1.4"/><rect x="1" y="9" width="6" height="6" rx="1.4"/><rect x="9" y="9" width="6" height="6" rx="1.4"/></svg>
+          <span>Game Library</span>
+        </a>
+        <img class="brand" id="pisLogo" alt="Paws In Stride" src="leash-run/paws-logo.png">
+      </div>
       <h1>Leash <span>Run</span></h1>
       <p class="tag">A Paws In Stride game</p>
       <p class="pitch">Walk Frisco's dogs, beat the clock, and get paid for every happy pup.</p>

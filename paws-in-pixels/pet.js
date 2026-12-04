@@ -664,6 +664,7 @@
     if(pet || index < buttons.length) press(index);
   }));
   document.addEventListener('keydown', event => {
+    if(document.documentElement.hasAttribute('data-starting')) return;
     if(event.defaultPrevented || !byId('sound-panel').hidden || !byId('skin-panel').hidden) return;
     if(event.target?.closest?.('#walk-booking, #walk-booking-stats, #credit-row, #credit-panel')) return;
     if(byId('account-dialog')?.open || byId('account-tools')?.contains?.(event.target)) return;
@@ -712,4 +713,8 @@
   pet = readPet();
   renderView();
   startDisplay();
+  window.beginPupIntro?.(
+    () => window.PocketDogArt.standingImage(pet?.breed || chosenBreed()),
+    () => { previousPaint = ''; paint(); }
+  );
 })();
