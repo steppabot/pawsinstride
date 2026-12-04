@@ -8259,7 +8259,8 @@ html {
         display: flex;
         flex-wrap: wrap;
         justify-content: center;
-        gap: 2px 26px;
+        /* Five links stay on one row down to 360px wide phones */
+        gap: 2px clamp(12px, 4.2vw, 26px);
     }
 
     .site-footer-v2-explore h3 {
@@ -8267,7 +8268,7 @@ html {
     }
 
     .site-footer-v2-explore > a {
-        font-size: 16px !important;
+        font-size: clamp(14px, 4.1vw, 16px) !important;
         font-weight: 700 !important;
         letter-spacing: 0 !important;
         text-transform: none !important;
