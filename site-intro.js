@@ -76,6 +76,8 @@
         "html.pis-intro-on::before{content:'';position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483646;background:#f3aa4c}",
         "html.pis-intro-ready::before{display:none}",
         "html.pis-intro-on,html.pis-intro-on body{overflow:hidden}",
+        // keep the scrollbar's space while scrolling is off, so nothing shifts sideways when the intro ends
+        "html.pis-intro-on{scrollbar-gutter:stable}",
         "#pis-intro{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;cursor:pointer;-webkit-tap-highlight-color:transparent;background:radial-gradient(circle at 50% 46%,#f9c071 0%,#f3aa4c 48%,#ec9230 100%)}",
         // the curtain's scalloped hem along its top, seen as it drops away
         "#pis-intro::after{content:'';position:absolute;left:0;right:0;bottom:100%;height:20px;background:radial-gradient(circle at 16px 20px,#f6b35c 15px,transparent 16px) 0 0/32px 20px repeat-x}",
@@ -86,16 +88,20 @@
         "#pis-intro .pis-word{position:relative;display:inline-block;margin:0 .1em;transform-origin:50% 90%;animation:pisFall " + WORD_FALL + "s var(--wd) both}",
         "#pis-intro .pis-sizer{visibility:hidden}",
         // each letter is its own 3-D block, so it can fly off on its own
-        "#pis-intro .pis-ch{position:absolute;top:0;color:#13213f;text-shadow:" + blockShadow() + ";transform-origin:50% 55%}",
+        // each letter is a picture of a 3-D block, drawn once, so it can fly off on its own cheaply
+        "#pis-intro .pis-ch{position:absolute;display:block}",
+        // (fallback if pictures can't be drawn: the same look with styled text)
+        "#pis-intro .pis-chx{position:absolute;top:0;color:#13213f;text-shadow:" + blockShadow() + ";transform-origin:50% 55%}",
         // the letter faces, painted over the block with a light top-to-bottom shine
-        "#pis-intro .pis-ch::after{content:attr(data-t);position:absolute;left:0;top:0;text-shadow:none;color:transparent;-webkit-text-fill-color:transparent;background:linear-gradient(180deg,#ffffff 0%,#ffffff 46%,#ffe2b3 100%);-webkit-background-clip:text;background-clip:text}",
-        "#pis-intro .pis-blue .pis-ch::after{background:linear-gradient(180deg,#a5e4ff 0%,#56c2f4 48%,#1f96d6 100%);-webkit-background-clip:text;background-clip:text}",
+        "#pis-intro .pis-chx::after{content:attr(data-t);position:absolute;left:0;top:0;text-shadow:none;color:transparent;-webkit-text-fill-color:transparent;background:linear-gradient(180deg,#ffffff 0%,#ffffff 46%,#ffe2b3 100%);-webkit-background-clip:text;background-clip:text}",
+        "#pis-intro .pis-blue .pis-chx::after{background:linear-gradient(180deg,#a5e4ff 0%,#56c2f4 48%,#1f96d6 100%);-webkit-background-clip:text;background-clip:text}",
         "#pis-intro .pis-paw{position:absolute;z-index:3;left:0;top:0;color:#fff8ee;opacity:0;pointer-events:none}",
         // the leash and logo hang from the hand-hold point; the whole thing moves and swings from there
         "#pis-intro .pis-arm{position:absolute;z-index:4;width:0;height:0;transform-origin:0 0}",
-        "#pis-intro .pis-leash{position:absolute;overflow:visible}",
-        "#pis-intro .pis-arm img{position:absolute;display:block;height:auto;filter:drop-shadow(0 14px 18px rgba(120,60,0,.28))}",
-        ".pis-fly{position:fixed;z-index:2147483647;display:block;height:auto;margin:0;pointer-events:none;transform-origin:50% 50%}",
+        "#pis-intro .pis-leash{position:absolute;overflow:visible;will-change:transform}",
+        "#pis-intro .pis-arm img{position:absolute;display:block;height:auto;filter:drop-shadow(0 14px 18px rgba(120,60,0,.28));will-change:transform}",
+        ".pis-flywrap{position:fixed;left:0;top:0;width:0;height:0;z-index:2147483647;pointer-events:none}",
+        ".pis-fly{position:absolute;display:block;height:auto;margin:0;max-width:none;pointer-events:none;transform-origin:50% 50%}",
         ".pis-rope{position:fixed;top:0;left:0;z-index:2147483647;pointer-events:none;overflow:visible}",
         "#pis-intro.pis-out{animation:pisDropAway var(--pull,.7s) cubic-bezier(.5,0,.8,.3) forwards}",
         "@keyframes pisFall{" +
@@ -307,26 +313,90 @@
             var top = mid - blockH / 2;
             words.style.setProperty("--ty", top + "px");
 
-            // Split each word into letters, each placed exactly where the font puts it.
+            // Split each word into letters, each placed exactly where the font puts it,
+            // and draw each one once as a picture of a 3-D block.
+            var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+            var faceWhite = [[0, "#ffffff"], [0.46, "#ffffff"], [1, "#ffe2b3"]];
+            var faceBlue = [[0, "#a5e4ff"], [0.48, "#56c2f4"], [1, "#1f96d6"]];
+            function drawLetter(chr, fs, rw, base, blue) {
+                var mL = fs * 0.08, mT = fs * 0.08, mR = fs * 0.34, mB = fs * 0.44;
+                var cw = rw + mL + mR, chh = fs + mT + mB;
+                var cv = document.createElement("canvas");
+                cv.width = Math.ceil(cw * dpr);
+                cv.height = Math.ceil(chh * dpr);
+                var ctx = cv.getContext && cv.getContext("2d");
+                if (!ctx) return null;
+                cv.style.width = cw.toFixed(2) + "px";
+                cv.style.height = chh.toFixed(2) + "px";
+                ctx.scale(dpr, dpr);
+                ctx.font = "400 " + fs + "px Anton, Impact, 'Arial Black', sans-serif";
+                ctx.textBaseline = "alphabetic";
+                ctx.lineJoin = "round";
+                var x0 = mL, y0 = mT + base, o = 0.03 * fs, steps = 10;
+                ctx.lineWidth = o * 2;
+                // soft shadow on the orange, under the deepest part of the block
+                ctx.save();
+                ctx.shadowColor = "rgba(110,45,0,.38)";
+                ctx.shadowBlur = 0.16 * fs * dpr;
+                ctx.shadowOffsetX = (0.11 - 0.07) * fs * dpr;
+                ctx.shadowOffsetY = (0.22 - 0.122) * fs * dpr;
+                ctx.fillStyle = ctx.strokeStyle = "rgb(12,24,48)";
+                ctx.strokeText(chr, x0 + 0.07 * fs, y0 + 0.122 * fs);
+                ctx.fillText(chr, x0 + 0.07 * fs, y0 + 0.122 * fs);
+                ctx.restore();
+                // the navy side of the block, stepping down and to the right
+                for (var k = steps; k >= 1; k--) {
+                    var t = k / steps;
+                    var col = "rgb(" + Math.round(31 - 19 * t) + "," + Math.round(58 - 34 * t) + "," + Math.round(110 - 62 * t) + ")";
+                    ctx.fillStyle = ctx.strokeStyle = col;
+                    ctx.strokeText(chr, x0 + k * 0.007 * fs, y0 + k * 0.0122 * fs);
+                    ctx.fillText(chr, x0 + k * 0.007 * fs, y0 + k * 0.0122 * fs);
+                }
+                // navy outline, then the shiny face
+                ctx.strokeStyle = "#13213f";
+                ctx.strokeText(chr, x0, y0);
+                var g = ctx.createLinearGradient(0, mT, 0, mT + fs);
+                (blue ? faceBlue : faceWhite).forEach(function (st) { g.addColorStop(st[0], st[1]); });
+                ctx.fillStyle = g;
+                ctx.fillText(chr, x0, y0);
+                return { el: cv, mL: mL, mT: mT };
+            }
             var letters = [];
             all.forEach(function (wd, wi) {
                 var fs = parseFloat(wd.line.style.getPropertyValue("--ls")) || 100;
                 var box = wd.el.getBoundingClientRect();
                 var node = wd.sizer.firstChild, range = document.createRange();
                 var wLeft = wd.el.offsetLeft, wTop = top + wd.el.offsetTop;
+                var probe = document.createElement("canvas").getContext("2d"), ascent = fs * 0.9235;
+                if (probe) {
+                    probe.font = "400 " + fs + "px Anton, Impact, 'Arial Black', sans-serif";
+                    var m = probe.measureText(wd.text);
+                    if (m && m.fontBoundingBoxAscent) ascent = m.fontBoundingBoxAscent;
+                }
                 for (var i = 0; i < wd.text.length; i++) {
                     range.setStart(node, i);
                     range.setEnd(node, i + 1);
                     var r = range.getBoundingClientRect();
-                    var ch = document.createElement("span");
-                    ch.className = "pis-ch";
-                    ch.setAttribute("data-t", wd.text.charAt(i));
-                    ch.textContent = wd.text.charAt(i);
-                    ch.style.left = (r.left - box.left).toFixed(2) + "px";
+                    var chr = wd.text.charAt(i), x = r.left - box.left, rw = r.width;
+                    var pic = drawLetter(chr, fs, rw, (r.top - box.top) + ascent, wd.el.className.indexOf("pis-blue") >= 0);
+                    var ch;
+                    if (pic) {
+                        ch = pic.el;
+                        ch.className = "pis-ch";
+                        ch.style.left = (x - pic.mL).toFixed(2) + "px";
+                        ch.style.top = (-pic.mT).toFixed(2) + "px";
+                        ch.style.transformOrigin = (pic.mL + rw / 2).toFixed(1) + "px " + (pic.mT + fs * 0.55).toFixed(1) + "px";
+                    } else {
+                        ch = document.createElement("span");
+                        ch.className = "pis-chx";
+                        ch.setAttribute("data-t", chr);
+                        ch.textContent = chr;
+                        ch.style.left = x.toFixed(2) + "px";
+                    }
                     wd.el.appendChild(ch);
                     letters.push({
                         el: ch, word: wi,
-                        l: wLeft + r.left - box.left, r: wLeft + r.right - box.left,
+                        l: wLeft + x, r: wLeft + x + rw,
                         t: wTop + fs * 0.06, b: wTop + fs * 1.02, hitAt: -1
                     });
                 }
@@ -496,13 +566,16 @@
                     return { x: gx, y: HOLD_Y - h * 0.5 * q * q };
                 }
 
-                fly = new Image();
-                fly.alt = "";
-                fly.className = "pis-fly";
-                fly.src = img.currentSrc || img.src;
-                fly.style.width = logoW + "px";
-                fly.style.left = (c.x - logoW / 2) + "px";
-                fly.style.top = (c.y - logoH / 2) + "px";
+                var flyImg = new Image();
+                flyImg.alt = "";
+                flyImg.className = "pis-fly";
+                flyImg.src = img.currentSrc || img.src;
+                flyImg.style.width = logoW + "px";
+                flyImg.style.left = (c.x - logoW / 2) + "px";
+                flyImg.style.top = (c.y - logoH / 2) + "px";
+                fly = document.createElement("div");
+                fly.className = "pis-flywrap";
+                fly.appendChild(flyImg);
 
                 // the leash, drawn fresh each frame from the hand to the clip
                 rope = document.createElementNS(NS, "svg");
@@ -534,14 +607,29 @@
                     frames.push({ transform: "translate(" + (p.x - c.x).toFixed(1) + "px," + (p.y - c.y).toFixed(1) + "px) rotate(" + p.deg.toFixed(2) + "deg) scale(" + p.s.toFixed(4) + ")", offset: Math.min(1, sec / total) });
                 }
                 frames[frames.length - 1].offset = 1;
-                var flight = fly.animate(frames, { duration: total * 1000, easing: "linear", fill: "forwards" });
+                var flight = flyImg.animate(frames, { duration: total * 1000, easing: "linear", fill: "forwards" });
                 flight.onfinish = dropFly;
                 setTimeout(dropFly, (total + 1.5) * 1000);
+
+                // if the page moves under it (a late image, the scrollbar coming back), follow the header logo
+                var tx0 = gx, ty0 = gy;
+                function drift() {
+                    if (!r || !target) return { x: 0, y: 0 };
+                    var nr = target.getBoundingClientRect();
+                    if (nr.width < 8) return { x: 0, y: 0 };
+                    return { x: nr.left + nr.width / 2 - tx0, y: nr.top + nr.height / 2 - ty0 };
+                }
 
                 (function drawRope() {
                     if (!rope) return;
                     var sec = (flight.currentTime || 0) / 1000;
                     var p = logoPos(sec / reel), hd = handAt(sec);
+                    var dv = drift(), along = Math.min(1, Math.max(0, sec / reel));
+                    along = along * along * (3 - 2 * along);
+                    var ox = dv.x * along, oy = dv.y * along;
+                    fly.style.transform = (ox || oy) ? "translate(" + ox.toFixed(1) + "px," + oy.toFixed(1) + "px)" : "";
+                    p = { x: p.x + ox, y: p.y + oy, deg: p.deg, s: p.s };
+                    hd = { x: hd.x + ox, y: hd.y };
                     var d = logoH * 0.45 * p.s, a = p.deg * Math.PI / 180;
                     var clipX = p.x + d * Math.sin(a), clipY = p.y - d * Math.cos(a);
                     // after it lands, the clip lets go and the end of the leash follows the hand up
