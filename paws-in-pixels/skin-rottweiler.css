@@ -1,0 +1,75 @@
+/* Black and tan enamel with a forest leather collar. */
+.swatch-breed.swatch-rottweiler { background:url("pup-art/rott-swatch.webp") center / contain no-repeat }
+:root[data-skin="rottweiler"] .toy-case {
+  --print:#ffebc5;
+  border-radius:34% 34% 36% 36% / 10% 10% 16% 16%;
+  border-color:#17151a;
+  background:radial-gradient(ellipse 71% 16% at 48% -2%,#797e88,#393a44 55%,transparent),
+    radial-gradient(ellipse at 33% 76%,#474244,transparent 62%),
+    linear-gradient(99deg,#494851,#242329 23%,#141416 86%,#332e30);
+  box-shadow:inset 0 3px 1px #b6b7b8,inset 5px 5px 7px #64646e,
+    inset -6px -10px 7px #100c129c,inset 4px -6px 3px #18161b,inset -3px 0 2px #6e6461,
+    0 4px #101012,1px 9px 7px #22161a73;
+}
+:root[data-skin="rottweiler"] .toy-case::before {
+  border-color:#aba2a459;
+  background:linear-gradient(116deg,#bcc0cb12,transparent 32% 77%,#c6916210);
+}
+:root[data-skin="rottweiler"] .dog-ear {
+  z-index:3;top:.6%;width:24%;height:auto;aspect-ratio:116/126;
+  border:0;border-radius:0;box-shadow:none;pointer-events:none;
+  background:url("pup-art/rott-ear.svg") center / contain no-repeat;
+  filter:drop-shadow(1px 3px 2px #100c1169);
+}
+:root[data-skin="rottweiler"] .dog-ear-left { left:1%;transform:none }
+:root[data-skin="rottweiler"] .dog-ear-right { right:1%;transform:scaleX(-1) }
+:root[data-skin="rottweiler"] .dog-ear::after,
+:root[data-skin="rottweiler"] .case-face > * { display:none }
+:root[data-skin="rottweiler"] .case-face::before {
+  content:"";position:absolute;inset:-14% -2% 0;
+  background:url("pup-art/rott-face.svg") center bottom / contain no-repeat;
+  filter:drop-shadow(0 1px 1px #130d0c80);
+}
+:root[data-skin="rottweiler"] .glass-rim {
+  border-color:#c39658;
+  background:linear-gradient(128deg,#265344,#102c23 57%,#18392f);
+  box-shadow:0 -2px 2px #121014,0 1px 1px #8f8079,inset 0 1px 2px #759580;
+}
+:root[data-skin="rottweiler"] .bezel-title { --bezel-ink:#ffedc2;--bezel-imprint:0 1px #071910 }
+:root[data-skin="rottweiler"] .lcd-window {
+  --lcd-paper:#fff8e6;--lcd-panel:#e7efdf;--lcd-ink:#19392d;
+  --lcd-accent:#85401f;--lcd-rule:#8f9e83;--lcd-strip:#cedecc;
+}
+:root[data-skin="rottweiler"] .toy-key .button-label { text-shadow:0 1px #131416 }
+:root[data-skin="rottweiler"] .hardware-controls .key-cap {
+  color:#ffebbb;border-color:#ba924f;
+  background:radial-gradient(ellipse at 32% 11%,#588a70,#21533b 44%,#0d3024 88%);
+  box-shadow:inset 0 2px 1px #b2c2a0,inset -1px -3px 2px #0c251b,
+    0 3px #744b28,0 4px 0 2px #161516,0 5px 1px 2px #646266;
+}
+:root[data-skin="rottweiler"] .hardware-controls .middle-key .key-cap {
+  color:#492217;
+  background:radial-gradient(ellipse at 32% 11%,#ffdb8c,#f5a147 45%,#ba5425);
+  box-shadow:inset 0 2px 1px #fff0c0,inset -1px -3px 2px #a64720,
+    0 3px #773620,0 4px 0 2px #161516,0 5px 1px 2px #646266;
+}
+:root[data-skin="rottweiler"] .middle-key svg { filter:drop-shadow(0 1px #ffca78) }
+:root[data-skin="rottweiler"] #pet-name { border-color:#c99a52;box-shadow:0 1px 1px #121014 }
+:root[data-skin="rottweiler"] :is(.toy-key,#pet-name):focus-visible { outline-color:#ffdb83 }
+:root[data-skin="rottweiler"] .collar-band {
+  background:linear-gradient(90deg,#001e13cf 5%,transparent 27% 70%,#051e13cf 95%),
+    repeating-linear-gradient(117deg,#ffef9d10 0 .7px,transparent .7px 3px),
+    linear-gradient(#0e3023 17%,#357855 52%,#1b593c 80%,#113522);
+  box-shadow:inset 0 -2px #092517;
+}
+:root[data-skin="rottweiler"] .collar-band::before,
+:root[data-skin="rottweiler"] .collar-band::after { border-bottom-color:#e6c27cce }
+:root[data-skin="rottweiler"] .collar-rivet::before {
+  content:"";position:absolute;inset:-1px;transform:translate(-21px,-2px);
+  border:inherit;border-radius:inherit;box-shadow:inherit;background:inherit;
+}
+:root[data-skin="rottweiler"] .collar-rivet:last-child::before { transform:translate(21px,-2px) }
+:root[data-skin="rottweiler"] .grille i { background:#19191b;box-shadow:inset 0 1px 1px #131015,0 1px #656065 }
+:root[data-skin="rottweiler"] .pup-page {
+  --tag-gold:#dfae56;--tag-mid:#ffe4a1;--tag-dark:#81501c;--tag-ink:#412608;
+}

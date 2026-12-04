@@ -1,0 +1,92 @@
+/* Slate enamel, cognac leather and antique brass. */
+:root[data-skin="cane-corso"] .toy-case {
+  --print:#fff0d0;
+  border-radius:39% 39% 32% 32% / 11% 11% 16% 16%;
+  border-color:#292c37;
+  background:radial-gradient(ellipse 68% 19% at 50% -1%,#8a92a0,#545c69 59%,transparent 95%),
+    radial-gradient(ellipse at 33% 65%,#535b69,transparent 64%),
+    linear-gradient(105deg,#56606b,#313745 25%,#252936 85%,#464551);
+  box-shadow:inset 0 3px 1px #c1c6cb,inset 4px 3px 5px #77828c,
+    inset -5px -8px 7px #1415209c,inset 3px -6px 3px #222838,inset -3px 0 2px #83858d,
+    0 4px #181a21,1px 9px 7px #20181673;
+}
+:root[data-skin="cane-corso"] .toy-case::before {
+  background:linear-gradient(135deg,#afbccc26,transparent 36% 78%,#bbb3cf12);
+  border-color:#9da5bc63;
+}
+:root[data-skin="cane-corso"] .dog-ear {
+  pointer-events:none;
+  z-index:3; top:2%; width:26%; height:auto; aspect-ratio:134/158;
+  background:url("pup-art/corso-ear.svg") center / contain no-repeat;
+  filter:drop-shadow(1px 3px 2px #12131978);
+  border:0; box-shadow:none;
+}
+:root[data-skin="cane-corso"] .dog-ear-left {left:0;transform:none}
+:root[data-skin="cane-corso"] .dog-ear-right {right:0;transform:scaleX(-1)}
+:root[data-skin="cane-corso"] .dog-ear::after,
+:root[data-skin="cane-corso"] .cheek,
+:root[data-skin="cane-corso"] .muzzle > * {display:none}
+:root[data-skin="cane-corso"] .muzzle {
+  width:54%;left:23%;top:16%;height:80%;
+  border-radius:0;box-shadow:none;
+  background:url("pup-art/corso-muzzle.svg") center / contain no-repeat;
+  filter:drop-shadow(0 1.5px 1px #17161e80);
+}
+:root[data-skin="cane-corso"] .brow {
+  width:12%;height:14%;top:17%;border-radius:50% 55% 35% 45%;
+  background:linear-gradient(#747d8a,#414652);
+  box-shadow:0 1px 1px #1d223199,0 -1px #a9aec37a;
+}
+:root[data-skin="cane-corso"] .brow.right {transform:rotate(10deg) scaleX(-1)}
+:root[data-skin="cane-corso"] .dog-eye {
+  width:clamp(11px,4.4cqw,16px);height:clamp(12px,4.7cqw,17px);
+  background:radial-gradient(circle at 30% 24%,#fff6d8 0 10%,transparent 16%),
+    radial-gradient(circle at 69% 65%,#ffd589 0 4%,transparent 10%),
+    radial-gradient(ellipse at 50% 33%,#15161b 40%,#63341f 50%,#cb8446 60%,#47352a 70%,#090b15 72%);
+  border:1px solid #20222b;box-shadow:0 1px 1px #758496,0 -1px 2px #141623;
+}
+:root[data-skin="cane-corso"] .glass-rim {
+  background:linear-gradient(130deg,#363438,#191b22 57%,#29242a);
+  border-color:#aa7b52;
+  box-shadow:0 -2px 2px #191c27,0 1px 1px #a29b98,inset 0 1px #5d5150;
+}
+:root[data-skin="cane-corso"] .bezel-title {--bezel-ink:#ffdfab;--bezel-imprint:0 1px #100f18}
+:root[data-skin="cane-corso"] .lcd-window {
+  --lcd-paper:#faf6ed; --lcd-panel:#eaebee; --lcd-ink:#273144;
+  --lcd-accent:#884124; --lcd-rule:#aca094; --lcd-strip:#d6dce4;
+}
+:root[data-skin="cane-corso"] .toy-key .button-label {text-shadow:0 1px #151820}
+:root[data-skin="cane-corso"] .hardware-controls .key-cap {
+  color:#ffe0ae;border-color:#a47b51;
+  background:radial-gradient(ellipse at 32% 14%,#536071,#303542 45%,#151722 88%);
+  box-shadow:inset 0 1.5px 1px #9da0a8,inset -1px -3px 2px #0f1220,
+    0 3px #745234,0 4px 0 2px #212432,0 5px 1px 2px #87909b;
+}
+:root[data-skin="cane-corso"] .hardware-controls .middle-key .key-cap {
+  color:#402318;
+  background:radial-gradient(ellipse at 36% 16%,#ffedb6,#e6ac66 50%,#ad6b3e);
+  box-shadow:inset 0 2px 1px #fff5d9,inset -1px -3px 2px #9e653f,
+    0 3px #70422e,0 4px 0 2px #222632,0 5px 1px 2px #87909b;
+}
+:root[data-skin="cane-corso"] .middle-key svg {filter:drop-shadow(0 1px #ffe0ad)}
+:root[data-skin="cane-corso"] #pet-name {border-color:#c09967;box-shadow:0 1px 1px #171827}
+:root[data-skin="cane-corso"] :is(.toy-key,#pet-name):focus-visible {outline-color:#ffdb83}
+:root[data-skin="cane-corso"] .collar-band {
+  background:linear-gradient(90deg,#431e16c9 4%,transparent 30% 69%,#401713b9 96%),
+    repeating-linear-gradient(135deg,#ffbf830c 0 1px,transparent 1px 3px),
+    linear-gradient(#6c311e 11%,#ac5634 44%,#9a4c32 73%,#682a1e 97%);
+  box-shadow:inset 0 -2px #532519;
+}
+:root[data-skin="cane-corso"] .collar-band::before,
+:root[data-skin="cane-corso"] .collar-band::after {border-bottom-color:#ffdb9ad6}
+:root[data-skin="cane-corso"] .collar-rivet {
+  border-radius:2px;transform:rotate(45deg);
+  box-shadow:1px 1px #421b18;
+  background:conic-gradient(from -45deg,#ffecad 0 25%,#b17a3d 25% 50%,#cb9152 50% 75%,#ffe1a6 75%);
+}
+:root[data-skin="cane-corso"] .grille i {
+  background:#1f2028;box-shadow:inset 0 1px 1px #121521,0 1px #677280;
+}
+:root[data-skin="cane-corso"] .pup-page {
+  --tag-gold:#dfab64;--tag-mid:#fadb9a;--tag-dark:#6e4126;--tag-ink:#3c251b;
+}

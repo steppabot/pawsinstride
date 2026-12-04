@@ -1,0 +1,201 @@
+/* Pearl molded plastic, satin bows and an enamel heart collar for Pink Poodle. */
+:root:is([data-skin="poodle"],[data-skin="pearl-poodle"]) .toy-case {
+  --print: #782940;
+  border-color: #b56877;
+  background:
+    radial-gradient(ellipse at 47% 5%, #fff8f477, transparent 47%),
+    radial-gradient(ellipse at 25% 53%, #ffe2dc88, transparent 60%),
+    linear-gradient(119deg, #ec99aa, #f9b8bf 22%, #ffcbcd 49%, #f5aeb9 79%, #e7889b);
+  box-shadow:
+    inset 0 3px 1px #fff6ec, inset 4px 4px 5px #ffe2db,
+    inset -5px -8px 6px #c96d8096, inset 3px -6px 3px #dd8995,
+    inset -2px 0 2px #ffddd7, 0 4px 0 #a75e70, 1px 9px 7px #5130364d;
+}
+:root:is([data-skin="poodle"],[data-skin="pearl-poodle"]) .toy-case::before {
+  border-bottom-color: #ffc7cc;
+  border-left-color: #ffe9e6bf;
+  background: linear-gradient(125deg, #fff5ee12, transparent 49%, #a3436410);
+}
+:root:is([data-skin="poodle"],[data-skin="pearl-poodle"]) .dog-ear {
+  z-index: 3;
+  height: auto;
+  pointer-events: none;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  box-shadow: none;
+  filter: drop-shadow(0 2px 1px #934c6352);
+}
+:root:is([data-skin="poodle"],[data-skin="pearl-poodle"]) .dog-ear::after { content: none; }
+:root:is([data-skin="poodle"],[data-skin="pearl-poodle"]) .dog-ear-left {
+  top: 1%;
+  left: 0;
+  width: 31.4%;
+  aspect-ratio: 164 / 225;
+  transform: none;
+  background-image: url("pup-art/skin-poodle-left.webp");
+}
+:root:is([data-skin="poodle"],[data-skin="pearl-poodle"]) .dog-ear-right {
+  top: 1%;
+  right: 0;
+  width: 39.3%;
+  aspect-ratio: 209 / 258;
+  transform: translateY(-15.5%);
+  background-image: url("pup-art/skin-poodle-right.webp");
+}
+:root:is([data-skin="poodle"],[data-skin="pearl-poodle"]) .brow {
+  background: linear-gradient(#cf617a, #ef90a1);
+  box-shadow: inset 0 -1px 1px #ae48696e, 0 -1px 1px #ffe0dacc;
+}
+:root:is([data-skin="poodle"],[data-skin="pearl-poodle"]) .dog-eye {
+  background: radial-gradient(ellipse at 33% 26%, #fff0e1 0 8%, #65404c 15% 24%, #311d24 38% 80%, #925461);
+  box-shadow: 0 1.5px 1px #ffe5df, 0 -1px 2px #a5556f80;
+}
+:root:is([data-skin="poodle"],[data-skin="pearl-poodle"]) .cheek {
+  color: #c6607b;
+  box-shadow: 5px 3px 0 #c155737a, -4px 3px 0 #c155737a;
+}
+:root:is([data-skin="poodle"],[data-skin="pearl-poodle"]) .muzzle {
+  background: linear-gradient(145deg, #fff5e9, #ffe7df 58%, #eeb4b9);
+  box-shadow: inset 0 1px 2px #fff8ee, 0 2px 2px #a75a667d;
+}
+:root:is([data-skin="poodle"],[data-skin="pearl-poodle"]) .dog-nose {
+  background: radial-gradient(ellipse at 31% 25%, #d99b9d 0 8%, #80414a 18%, #4b2830 65%);
+  box-shadow: 0 1px 0 #cb8f97;
+}
+:root:is([data-skin="poodle"],[data-skin="pearl-poodle"]) .smile { background: #814351; }
+:root:is([data-skin="poodle"],[data-skin="pearl-poodle"]) .smile::before,
+:root:is([data-skin="poodle"],[data-skin="pearl-poodle"]) .smile::after { border-color: #92515c; }
+
+:root:is([data-skin="poodle"],[data-skin="pearl-poodle"]) .glass-rim {
+  border-color: #9f3c57;
+  background: linear-gradient(140deg, #a43a56, #8e2947 48%, #7e2a45);
+  box-shadow: 0 -2px 3px #cd6b81, 0 2px 1px #ffe8dc,
+    inset 1px 1.5px 1px #ed9ba7, inset -1px -2px 2px #5b2135;
+}
+:root:is([data-skin="poodle"],[data-skin="pearl-poodle"]) .bezel-title {
+  --bezel-ink: #fff3dc;
+  --bezel-imprint: 0 1px #65273b;
+}
+:root:is([data-skin="poodle"],[data-skin="pearl-poodle"]) .bezel-title i {
+  background: repeating-linear-gradient(115deg, #ffe4cc 0 5px, transparent 5px 7px);
+}
+:root:is([data-skin="poodle"],[data-skin="pearl-poodle"]) .lcd-window { border-color: #5b283b; }
+
+:root:is([data-skin="poodle"],[data-skin="pearl-poodle"]) .hardware-controls .key-cap {
+  color: #8a3552;
+  border-color: #c0788b;
+  background: radial-gradient(ellipse at 31% 19%, #ffe5de, #fbc4c9 61%, #e49baa);
+  box-shadow: inset 0 2px 1px #fff5ee, inset -1px -3px 3px #d5919f,
+    0 3px 0 #b97888, 0 4px 0 2px #d9939e, 0 5px 1px 2px #ffded9;
+}
+:root:is([data-skin="poodle"],[data-skin="pearl-poodle"]) .hardware-controls .middle-key .key-cap {
+  color: #fff3e9;
+  border-color: #bd5374;
+  background: radial-gradient(ellipse at 31% 19%, #f89aae, #e77294 64%, #d35c84);
+  box-shadow: inset 0 2px 1px #ffbdc6, inset -1px -3px 3px #ba5173,
+    0 3px 0 #a75a72, 0 4px 0 2px #d78f9c, 0 5px 1px 2px #ffded9;
+}
+:root:is([data-skin="poodle"],[data-skin="pearl-poodle"]) .hardware-controls .key-cap svg {
+  filter: drop-shadow(0 1px 0 #fff1ed70);
+}
+:root:is([data-skin="poodle"],[data-skin="pearl-poodle"]) .hardware-controls .middle-key svg {
+  filter: drop-shadow(0 1px 0 #a64e6680);
+}
+:root:is([data-skin="poodle"],[data-skin="pearl-poodle"]) .toy-key .button-label { text-shadow: 0 1px #ffe0dd; }
+:root:is([data-skin="poodle"],[data-skin="pearl-poodle"]) .grille i {
+  background: #c47688;
+  box-shadow: inset 0 1px 1px #9f5c70, 0 1px .5px #ffddd5;
+}
+
+:root:is([data-skin="poodle"],[data-skin="pearl-poodle"]) .collar-band {
+  background:
+    linear-gradient(90deg, #a94d68 5%, transparent 28% 69%, #ab4867 95%),
+    repeating-linear-gradient(118deg, #ffc5cf20 0 .6px, transparent .7px 3px),
+    linear-gradient(#ce6482 20%, #e77c97 52%, #d96787 77%, #bf5777 98%);
+  box-shadow: inset 0 -2px 0 #b35673;
+}
+:root:is([data-skin="poodle"],[data-skin="pearl-poodle"]) .collar-band::before,
+:root:is([data-skin="poodle"],[data-skin="pearl-poodle"]) .collar-band::after { border-bottom-color: #ffe1dcd9; }
+:root:is([data-skin="poodle"],[data-skin="pearl-poodle"]) .collar-rivet {
+  left: calc(50% - 56px);
+  bottom: calc(var(--collar-center) - 7px);
+  width: 17px;
+  height: 15px;
+  border: 0;
+  border-radius: 0;
+  background: transparent url("pup-art/skin-poodle-heart.webp") center / contain no-repeat;
+  box-shadow: none;
+  filter: drop-shadow(0 1px .7px #883850);
+}
+:root:is([data-skin="poodle"],[data-skin="pearl-poodle"]) .collar-rivet:last-child {
+  left: auto;
+  right: calc(50% - 56px);
+}
+:root:is([data-skin="poodle"],[data-skin="pearl-poodle"]) .collar-tag {
+  color: #8b354c;
+  border-color: #ab5c75;
+  background: linear-gradient(#ffe7de 4%, #ffcad0 54%, #efaaba);
+  box-shadow: inset 0 0 0 1px #fff2e6, 0 1.5px 0 1px #9f566c, 0 3px 3px #72374d5c;
+}
+
+/* Pearl Poodle shares the molded curls and ribbon hardware with Pink Poodle. */
+:root[data-skin="pearl-poodle"] .toy-case {
+  --print:#43376b;
+  border-color:#8f82a0;
+  background: radial-gradient(ellipse at 45% 6%,#fff,transparent 48%),
+    linear-gradient(115deg,#d5cee0,#fffdf5 21%,#f9f4fe 47%,#f3f8ff 61%,#eee9f6 83%,#c1b6d2);
+  box-shadow:inset 0 3px 1px white,inset 5px 5px 6px #fff,
+    inset -5px -8px 7px #b4a3c6b3,inset 3px -6px 3px #d6cad9,
+    inset -2px 0 2px white,0 4px 0 #9787a6,1px 9px 7px #39294655;
+}
+:root[data-skin="pearl-poodle"] .toy-case::before {
+  border-bottom-color:#f7f4ff;
+  border-left-color:white;
+  background:linear-gradient(125deg,#fff9ee22,transparent 49%,#7876b511);
+}
+:root[data-skin="pearl-poodle"] .dog-ear {
+  filter:hue-rotate(-84deg) saturate(.52) brightness(1.17) drop-shadow(0 2px 1px #4b355948);
+}
+:root[data-skin="pearl-poodle"] :is(.brow,.cheek,.muzzle,.dog-eye,.grille i) {
+  filter:hue-rotate(-72deg) saturate(.45);
+}
+:root[data-skin="pearl-poodle"] .glass-rim {
+  background:linear-gradient(122deg,#625989,#484071 49%,#36325a);
+  border-color:#564671;
+  box-shadow:0 -2px 3px #bcb1cc,0 2px 1px #fff,
+    inset 1px 1.5px 1px #bdadce,inset -1px -2px 2px #2b2344;
+}
+:root[data-skin="pearl-poodle"] .bezel-title {--bezel-imprint:0 1px #302147}
+:root[data-skin="pearl-poodle"] .lcd-window {
+  border-color:#332b4c;
+  --lcd-paper:#fffaf6;--lcd-panel:#f5f1fd;--lcd-strip:#e6def9;
+  --lcd-ink:#393459;--lcd-rule:#afa2ce;--lcd-accent:#584487;
+}
+:root[data-skin="pearl-poodle"] .hardware-controls .key-cap {
+  color:#514376;border-color:#a696b8;
+  background:radial-gradient(ellipse at 30% 18%,#fff,#f1ebff 60%,#cbbbe0);
+  box-shadow:inset 0 2px 1px white,inset -1px -3px 3px #c9b5db,
+    0 3px 0 #9280ae,0 4px 0 2px #c5b8d7,0 5px 1px 2px #fff;
+}
+:root[data-skin="pearl-poodle"] .hardware-controls .middle-key .key-cap {
+  color:white;border-color:#675693;
+  background:radial-gradient(ellipse at 31% 19%,#baabdf,#7966b5 64%,#564488);
+  box-shadow:inset 0 2px 1px #e5daff,inset -1px -3px 3px #58498c,
+    0 3px 0 #66578d,0 4px 0 2px #bcafcf,0 5px 1px 2px #fff;
+}
+:root[data-skin="pearl-poodle"] .toy-key .button-label {text-shadow:0 1px white}
+:root[data-skin="pearl-poodle"] .collar-band {
+  background:linear-gradient(90deg,#625193 5%,transparent 28% 69%,#574684 95%),
+    repeating-linear-gradient(118deg,#e8ddff33 0 .6px, transparent .7px 3px),
+    linear-gradient(#8070b5 20%,#a390d8 52%,#8776bf 77%,#6a5aa1 98%);
+  box-shadow:inset 0 -2px 0 #5c4b8a;
+}
+:root[data-skin="pearl-poodle"] .collar-tag {
+  color:#504175;border-color:#65558c;
+  background:linear-gradient(#fffdf6 4%,#efebff 54%,#d0c0e3);
+  box-shadow:inset 0 0 0 1px white,0 1.5px 0 1px #665587,0 3px 3px #39265255;
+}

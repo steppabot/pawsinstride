@@ -1,0 +1,26 @@
+.arcade-page{min-height:100vh;background-color:#faf7eb;background-image:radial-gradient(#dfdbca .8px,transparent .9px);background-size:9px 9px}
+.wrap{width:min(1030px,calc(100% - 72px));margin-inline:auto}
+.arc-nav{background:#fffcf1;border-bottom:2px solid var(--edge)}
+.nav-row{min-height:79px;display:flex;justify-content:space-between;align-items:center;padding:6px 0;gap:1rem}
+.identity,.brand-link{display:inline-flex;align-items:center;text-decoration:none}
+.identity{gap:18px}.identity img{width:62px;height:55px;object-fit:contain}.identity>span{width:2px;height:26px;background:#d3cbb9}.identity b{font-size:23px;font-weight:800;letter-spacing:.08em;transform:skew(-7deg)}.brand-link{font-size:15px;font-weight:700;gap:.45rem}.brand-link span{font-family:system-ui;font-size:1.1rem}.brand-link:hover{text-decoration:underline}
+.games{padding-block:clamp(38px,6vh,76px) clamp(44px,9vh,104px)}
+.intro{margin-bottom:30px}.intro h1{font-size:clamp(40px,5.6vw,78px);letter-spacing:-.064em;line-height:1.02;margin:0;font-weight:800}.punct{color:#e96a2e}
+.intro p{margin:12px 0 0;color:#425366;font-size:clamp(16px,1.55vw,20px);line-height:1.4}
+.gamepad{position:relative;width:44px;height:25px;background:#ffad59;border:2px solid var(--edge);border-radius:9px 9px 8px 8px;box-shadow:2px 2px 0 #273746;transform:rotate(-8deg);margin:0 0 16px 3px}
+.gamepad:before{content:'';position:absolute;left:20px;top:-9px;height:6px;width:10px;border-left:2px solid var(--edge);border-top:2px solid var(--edge);border-radius:6px 0}
+.cross,.cross:after{position:absolute;background:var(--edge)}.cross{height:12px;width:4px;left:9px;top:4.5px}.cross:after{content:'';width:12px;height:4px;left:-4px;top:4px}.control-dot{position:absolute;left:24px;top:11px;width:4px;height:4px;border-radius:50%;background:var(--edge)}.control-dot.second{left:31px;top:6px}
+.shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:25px}
+.game-card{overflow:hidden;border:2px solid var(--edge);border-radius:21px;background:#fffdf4;box-shadow:4px 5px 0 var(--edge);display:flex;flex-direction:column}
+.art{display:block;position:relative;width:100%;aspect-ratio:1000/480;border-bottom:2px solid var(--edge);overflow:hidden}
+.art canvas,.art img{width:100%;height:100%;display:block;object-fit:cover}.pocket-art{background:#bfb2dc}.leash-art{background:#89c9ec}
+.game-details{padding:clamp(16px,2.15vw,28px);display:flex;flex-direction:column;flex:1}
+.game-details h2{font-size:clamp(29px,2.9vw,42px);margin:0;line-height:1.03;font-weight:800;letter-spacing:-.052em}
+.game-details>p{font-size:17px;line-height:1.4;color:#415364;margin:9px 0 20px;max-width:33em}
+.credit{display:flex;align-items:center;gap:10px;margin-top:auto;border-top:1px solid #ded9c9;padding:14px 0 18px;min-height:75px}
+.credit small,.credit strong{display:block}.credit small{color:#576572;font-size:13px;font-weight:620;margin-bottom:3px}.credit strong{font-size:15px;font-weight:750;line-height:1.25}.credit strong span{color:#8b8a80}
+.token{flex:0 0 auto;display:grid;place-items:center;background:#ffd271;border:2px solid #65512f;color:#654527;width:33px;height:33px;border-radius:50%;font-weight:800;font-size:20px;box-shadow:inset 0 0 0 2px #ffdf94,inset 0 0 0 3px #db9c39}
+.token.joy{color:#814863;background:#f4b9cb;border-color:#714c64;box-shadow:inset 0 0 0 2px #ffd3df,inset 0 0 0 3px #dd93ac;font-size:16px}
+.play{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:46px;border:2px solid #21394d;border-radius:10px;box-shadow:0 3px 0 #21394d;background:#ffac59;font-size:17px;color:#152e43;font-weight:800;text-decoration:none;transition:translate .12s,background .12s,box-shadow .12s}.play:hover{background:#ffba70;translate:0 -1px;box-shadow:0 4px 0 #21394d}.play:active{translate:0 2px;box-shadow:0 1px 0 #21394d}.play-icon{position:relative;width:11px;height:12px;clip-path:polygon(0 0,100% 50%,0 100%);background:currentColor}
+@media(max-width:680px){.wrap{width:calc(100% - 38px)}.nav-row{min-height:64px}.identity{gap:10px}.identity img{width:44px;height:42px}.identity b{font-size:17px}.brand-link{font-size:13px}.games{padding:32px 0 48px}.gamepad{display:none}.intro{margin-bottom:22px}.intro p{margin-top:8px}.shelf{grid-template-columns:1fr;gap:23px}.game-details{padding:18px}.game-details>p{font-size:16px;margin-bottom:14px}.credit{min-height:65px;padding:11px 0 15px}.game-card{border-radius:17px}}
+@media(prefers-reduced-motion:reduce){.play{transition:none}}

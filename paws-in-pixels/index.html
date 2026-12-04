@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#ac8058">
+  <title>Paws in Pixels · Paws in Stride Arcade</title>
+  <script src="room-light.js?v=6cec19f1d9"></script>
+  <script src="case-skins.js?v=1e94465369"></script>
+  <link rel="icon" href="paws-logo.png">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="device.css?v=7155d35e6a">
+  <link rel="stylesheet" href="skin-domino.css?v=fbaeef8d14">
+  <link rel="stylesheet" href="skin-poodle.css?v=fe3bf68e72">
+  <link rel="stylesheet" href="skin-aussie.css?v=d2c81051a6">
+  <link rel="stylesheet" href="skin-upright.css?v=225c25a921">
+  <link rel="stylesheet" href="skin-floppy.css?v=6e05d893e7">
+  <link rel="stylesheet" href="skin-corso.css?v=25aea90599">
+  <link rel="stylesheet" href="skin-doodle.css?v=b69dbc336b">
+  <link rel="stylesheet" href="skin-picker.css?v=40c7e7b40a">
+  <link rel="stylesheet" href="skin-rottweiler.css?v=3cd452ec7b">
+  <script defer src="pup-dog-frames.js?v=0f5ba24758"></script>
+  <script defer src="meal-motion.js?v=e2d2d24ed4"></script>
+  <script defer src="doodle-frames.js?v=0fdf22090b"></script>
+  <script defer src="dog-art.js?v=ae31e69724"></script>
+  <script defer src="christmas-tree.js?v=731c7fce5c"></script>
+  <script defer src="christmas-window.js?v=9c757dffdf"></script>
+  <script defer src="pixels.js?v=a4cd42c2e5"></script>
+  <script defer src="pup-names.js?v=f62972f02c"></script>
+  <script defer src="life.js?v=36a1884035"></script>
+  <script defer src="pup-voices.js?v=8f8ff3afeb"></script>
+  <script defer src="pup-8bit.js?v=a4fe1892da"></script>
+  <script defer src="pup-16bit.js?v=e7f3ec4efb"></script>
+  <script defer src="pup-sound.js?v=9471a207a7"></script>
+  <script defer src="walk-frames.js?v=9634b8e7aa"></script>
+  <script defer src="walk-scene.js?v=8623dd729e"></script>
+  <script defer src="trail-scene.js?v=fae474fe95"></script>
+  <script defer src="walk-booking.js?v=1326e7a089"></script>
+  <link rel="stylesheet" href="tag.css?v=2a0b856b43">
+  <script defer src="tag.js?v=72d24356f5"></script>
+  <script defer src="credit-panel.js?v=f4bd2a95fd"></script>
+  <script defer src="walk-credit.js?v=c42280864e"></script>
+  <script defer src="bath-scene.js?v=313c313933"></script>
+  <script defer src="pet.js?v=f0675f4871"></script>
+  <script defer src="web-config.js?v=54e368923d"></script>
+</head>
+<body class="pup-page" data-mode="adoption">
+  <header class="pocket-nav">
+    <a href="/games.html" class="pocket-arcade-link"><span class="library-key" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Game Library</a>
+    <section id="account-tools" class="account-tools" aria-label="Paws in Pixels account" hidden>
+      <button id="account-trigger" class="account-trigger" type="button" aria-haspopup="dialog" aria-controls="account-dialog">
+        <span class="account-symbol" aria-hidden="true"></span>
+        <span id="account-label">Sign in</span>
+      </button>
+      <div id="account-menu" class="account-menu" hidden>
+        <p id="account-status" role="status"></p>
+        <div class="account-actions">
+          <button id="account-open" type="button" aria-haspopup="dialog" aria-controls="account-dialog">Load my pup</button>
+          <button id="account-retry" type="button" hidden>Retry</button>
+          <button id="account-signout" type="button" hidden>Sign out</button>
+        </div>
+      </div>
+    </section>
+  </header>
+  <main class="pet-table">
+    <div class="pet-station">
+      <div class="dog-toy">
+        <div class="toy-shadow" aria-hidden="true"></div>
+        <div class="dog-ear dog-ear-left" aria-hidden="true"></div>
+        <div class="dog-ear dog-ear-right" aria-hidden="true"></div>
+        <article class="toy-case" aria-labelledby="game-title">
+          <div class="case-face" aria-hidden="true">
+            <span class="brow left"></span><span class="brow right"></span>
+            <span class="dog-eye left"></span><span class="dog-eye right"></span>
+            <span class="cheek left"></span><span class="cheek right"></span>
+            <div class="muzzle"><span class="dog-nose"></span><span class="smile"></span></div>
+          </div>
+          <div class="glass-rim">
+            <div class="bezel-title"><i aria-hidden="true"></i><h1 id="game-title">Paws in Pixels</h1><i aria-hidden="true"></i>
+              <button id="skin-toggle" class="bezel-control skin-toggle" type="button" aria-expanded="false" aria-controls="skin-panel" hidden>Skins</button>
+              <button id="sound-toggle" class="bezel-control sound-toggle" type="button" aria-label="Sound settings" aria-controls="sound-panel" aria-expanded="false" title="Sound settings" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9h4l6-5v16l-6-5H3z" fill="currentColor" stroke-linejoin="round"/><path class="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="muted" d="m17 9 5 6m0-6-5 6"/></svg>
+              </button>
+              <section id="sound-panel" class="sound-panel" aria-label="Sound settings" hidden>
+                <label class="sound-enabled"><input id="sound-enabled" type="checkbox" checked> Game Sounds</label>
+                <label for="sound-style">Sound Style</label>
+                <select id="sound-style">
+                  <option value="pcm16">16-Bit Arcade</option>
+                  <option value="chip8">8-Bit Arcade</option>
+                  <option value="retro">Classic Arcade</option>
+                  <option value="cozy">Cozy Pup</option>
+                  <option value="studio">Soft Chimes</option>
+                </select>
+                <fieldset><legend>Preview</legend>
+                  <button type="button" data-cue="feed">Feed</button>
+                  <button type="button" data-cue="water">Water</button>
+                  <button type="button" data-cue="play">Play</button>
+                  <button type="button" data-cue="bark">Bark</button>
+                </fieldset>
+              </section>
+            </div>
+            <div class="lcd-window">
+              <div id="lcd-pages">
+                <div id="lcd-game">
+                  <div class="lcd-title">
+                    <strong id="pet-title">Choose your pup</strong>
+                    <button type="button" id="coat-done" hidden>Done</button>
+                    <span id="home-mess" class="lcd-home-mess" role="img" aria-label="Mess at home" hidden>
+                      <svg viewBox="0 0 25 12" width="25" height="12" aria-hidden="true" shape-rendering="crispEdges"><path fill="#726353" d="M0 5h2V3h2V1h3v2h2v2h2v1H9v5H2V6H0z"/><path fill="#fff1d1" d="M4 6h3v5H4z"/><path fill="#714637" d="M18 1h2v2h2v2h1v2h1v1h1v2h-1v1H13v-1h-1V8h1V7h2V5h1V4h2z"/><path fill="#ba8151" d="M18 4h2v1h-2zm-2 2h5v1h-5zm-2 2h7v1h-7z"/></svg>
+                      <span aria-hidden="true">×<span id="home-mess-count"></span></span>
+                    </span>
+                    <svg class="lcd-heart" width="14" height="12" viewBox="0 0 7 6" aria-hidden="true"><path fill="currentColor" d="M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z"/></svg>
+                  </div>
+                  <div class="lcd-scene">
+                    <canvas id="pet-screen" width="480" height="264" role="img" aria-label="A pixel-art dog on the handheld screen"></canvas>
+                    <section id="growth-card" class="growth-card" aria-labelledby="growth-title" hidden>
+                      <h2 id="growth-title">Growth record</h2>
+                      <dl class="growth-grid">
+                        <div><dt>Age</dt><dd id="growth-age"></dd></div>
+                        <div><dt>Stage</dt><dd id="growth-stage"></dd></div>
+                        <div><dt>Weight</dt><dd id="growth-weight"></dd></div>
+                        <div><dt>Gained</dt><dd id="growth-gain"></dd></div>
+                      </dl>
+                      <button type="button" id="credit-row" class="credit-row" aria-controls="credit-panel" aria-expanded="false">
+                        <span>Walk Rewards</span><span id="credit-short">Checking…</span>
+                      </button>
+                      <button type="button" id="walk-booking-stats" class="lcd-service-key" aria-controls="walk-booking" aria-expanded="false">
+                        <svg viewBox="0 0 14 13" aria-hidden="true" shape-rendering="crispEdges">
+                          <path d="M3 0h3v4H3z M8 0h3v4H8z M0 4h3v4H0z M11 4h3v4h-3z M5 6h4v1h1v1h1v2h1v2h-1v1H8v-1H6v1H3v-1H2v-2h1V8h1V7h1z"/>
+                        </svg>
+                        Book a Real Walk
+                      </button>
+                    </section>
+                  </div>
+                  <section id="care" class="meter-rack" aria-label="Your pup’s needs" hidden>
+                    <label>Food<progress id="food" max="100" value="0" aria-label="Food"></progress></label>
+                    <label>Water<progress id="water" max="100" value="0" aria-label="Water"></progress></label>
+                    <label>Joy<progress id="joy" max="100" value="0" aria-label="Joy"></progress></label>
+                    <label>Hygiene<progress id="hygiene" max="100" value="0" aria-label="Hygiene"></progress></label>
+                  </section>
+                  <div id="trail-controls" hidden>
+                    <button id="trail-action" type="button">Search the block</button>
+                  </div>
+                  <div id="lab-coats" role="group" aria-label="Labrador coat" hidden>
+                    <button type="button" data-coat="labrador">Yellow</button>
+                    <button type="button" data-coat="black-lab">Black</button>
+                    <button type="button" data-coat="chocolate-lab">Chocolate</button>
+                  </div>
+                  <p id="pet-detail" class="lcd-detail" role="status" aria-atomic="true">Choose a breed to adopt.</p>
+                </div>
+                <section id="credit-panel" class="credit-panel" aria-labelledby="credit-title" tabindex="-1" hidden>
+                  <header>
+                    <button id="credit-close" type="button">Back</button>
+                    <h2 id="credit-title">Walk Rewards</h2>
+                  </header>
+                  <div class="credit-detail">
+                    <div id="credit-tag"><div id="tag-preview"></div></div>
+                    <div class="credit-tally">
+                      <strong id="credit-count"></strong>
+                      <span id="credit-stamps" aria-hidden="true"></span>
+                    </div>
+                    <p id="credit-status" role="status"></p>
+                    <p id="credit-guide"></p>
+                    <div id="credit-actions" hidden>
+                      <a id="credit-join" href="https://pawsinstride.com/portal/signup.html" target="_blank" rel="noopener noreferrer" hidden>Create Account</a>
+                      <button id="credit-login" type="button" hidden>Log In</button>
+                      <button id="credit-retry" type="button" hidden>Retry</button>
+                    </div>
+                    <button id="credit-book" type="button" aria-controls="walk-booking" hidden>Book a Real Walk</button>
+                  </div>
+                  <footer id="credit-rules" hidden>
+                    <div id="credit-cap" hidden></div>
+                    <div id="credit-limits">
+                      <b>$20 once</b> · No completed visits<br>
+                      <b>$5/month</b> · After a completed visit
+                    </div>
+                    <div>Limits shared with Leash Run</div>
+                  </footer>
+                </section>
+                <section id="walk-booking" class="lcd-booking" aria-labelledby="walk-booking-title" tabindex="-1" hidden>
+                  <div class="booking-message">
+                    <button id="walk-booking-close" class="booking-back" type="button"><span aria-hidden="true">◂</span> Back</button>
+                    <img class="booking-logo" width="72" height="63" src="pup-art/booking-logo.png" alt="Paws in Stride" draggable="false">
+                    <h2 id="walk-booking-title">A walk for your real pup?</h2>
+                    <p id="walk-booking-area">Dog walking in Frisco, Prosper,<br>Celina &amp; Little Elm.</p>
+                    <div id="walk-booking-destination" class="booking-destination" hidden>
+                      <a id="walk-booking-address" target="_blank" rel="noopener noreferrer"></a>
+                      <button type="button" id="walk-booking-copy" aria-label="Copy Link"><span role="status">Copy Link</span></button>
+                    </div>
+                  </div>
+                  <div class="lcd-booking-actions" id="walk-booking-actions">
+                    <a id="walk-booking-new" href="https://pawsinstride.com/portal/signup.html">Book a Meet &amp; Greet</a>
+                    <a id="walk-booking-returning" href="https://pawsinstride.com/portal/login.html" data-dashboard="https://pawsinstride.com/portal/dashboard.html">Log In</a>
+                  </div>
+                </section>
+              </div>
+              <section id="skin-panel" aria-labelledby="skin-title" hidden>
+                <header class="skin-header">
+                  <h2 id="skin-title" hidden>Console Skins</h2>
+                  <div class="skin-pager">
+                    <button id="skin-prev" type="button" aria-label="Previous skins" aria-controls="skin-options">Prev</button>
+                    <span id="skin-page" aria-live="polite" aria-atomic="true"></span>
+                    <button id="skin-next" type="button" aria-label="Next skins" aria-controls="skin-options">Next</button>
+                  </div>
+                  <button id="skin-done" type="button">Done</button>
+                </header>
+                <div id="skin-options" class="skin-options" role="radiogroup" aria-labelledby="skin-title">
+                  <label class="skin-option">
+                    <input type="radio" name="console-skin" value="classic" checked>
+                    <span class="skin-tile"><i class="skin-swatch swatch-classic" aria-hidden="true"></i><span>Classic Orange</span></span>
+                  </label>
+                  <label class="skin-option">
+                    <input type="radio" name="console-skin" value="domino">
+                    <span class="skin-tile"><i class="skin-swatch swatch-domino" aria-hidden="true"></i><span>Domino Dalmatian</span></span>
+                  </label>
+                  <label class="skin-option">
+                    <input type="radio" name="console-skin" value="poodle">
+                    <span class="skin-tile"><i class="skin-swatch swatch-poodle" aria-hidden="true"></i><span>Pink Poodle</span></span>
+                  </label>
+                  <label class="skin-option">
+                    <input type="radio" name="console-skin" value="aussie">
+                    <span class="skin-tile"><i class="skin-swatch swatch-aussie" aria-hidden="true"></i><span>Copper Aussie</span></span>
+                  </label>
+                  <label class="skin-option" hidden>
+                    <input type="radio" name="console-skin" value="corgi">
+                    <span class="skin-tile"><i class="skin-swatch swatch-breed swatch-corgi" aria-hidden="true"></i><span>Corgi</span></span>
+                  </label>
+                  <label class="skin-option" hidden>
+                    <input type="radio" name="console-skin" value="dachshund">
+                    <span class="skin-tile"><i class="skin-swatch swatch-breed swatch-dachshund" aria-hidden="true"></i><span>Dachshund</span></span>
+                  </label>
+                  <label class="skin-option" hidden>
+                    <input type="radio" name="console-skin" value="cane-corso">
+                    <span class="skin-tile"><i class="skin-swatch swatch-breed swatch-cane-corso" aria-hidden="true"></i><span>Cane Corso</span></span>
+                  </label>
+                  <label class="skin-option" hidden>
+                    <input type="radio" name="console-skin" value="german-shepherd">
+                    <span class="skin-tile"><i class="skin-swatch swatch-breed swatch-german-shepherd" aria-hidden="true"></i><span>German Shepherd</span></span>
+                  </label>
+                  <label class="skin-option" hidden>
+                    <input type="radio" name="console-skin" value="labrador">
+                    <span class="skin-tile"><i class="skin-swatch swatch-breed swatch-labrador" aria-hidden="true"></i><span>Yellow Lab</span></span>
+                  </label>
+                  <label class="skin-option" hidden>
+                    <input type="radio" name="console-skin" value="black-lab">
+                    <span class="skin-tile"><i class="skin-swatch swatch-breed swatch-black-lab" aria-hidden="true"></i><span>Black Lab</span></span>
+                  </label>
+                  <label class="skin-option" hidden>
+                    <input type="radio" name="console-skin" value="chocolate-lab">
+                    <span class="skin-tile"><i class="skin-swatch swatch-breed swatch-chocolate-lab" aria-hidden="true"></i><span>Chocolate Lab</span></span>
+                  </label>
+                  <label class="skin-option" hidden>
+                    <input type="radio" name="console-skin" value="pearl-poodle">
+                    <span class="skin-tile"><i class="skin-swatch swatch-breed swatch-pearl-poodle" aria-hidden="true"></i><span>Pearl Poodle</span></span>
+                  </label>
+                  <label class="skin-option" hidden>
+                    <input type="radio" name="console-skin" value="goldendoodle">
+                    <span class="skin-tile"><i class="skin-swatch swatch-goldendoodle" aria-hidden="true"></i><span>Goldendoodle</span></span>
+                  </label>
+                  <label class="skin-option" hidden>
+                    <input type="radio" name="console-skin" value="rottweiler">
+                    <span class="skin-tile"><i class="skin-swatch swatch-breed swatch-rottweiler" aria-hidden="true"></i><span>Rottweiler</span></span>
+                  </label>
+                </div>
+                <div class="skin-settings">
+                  <div class="skin-actions">
+                    <button type="button" id="skin-match" hidden>
+                      <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 3h2v3H1zm3-2h1v3H4zm3 0h1v3H7zm2 2h2v3H9zM4 6h4v1h1v1h1v2H9v1H3v-1H2V8h1V7h1z"/></svg>
+                      <span>Match<span class="match-long"> My Pup</span></span>
+                    </button>
+                    <button type="button" id="coat-edit" aria-label="Change Labrador coat" hidden>Coat</button>
+                  </div>
+                  <label class="skin-seasonal">
+                    <span>Seasonal Décor <small>· Dec</small></span>
+                    <input type="checkbox" role="switch" id="skin-seasonal" aria-label="Seasonal Décor in December" checked>
+                  </label>
+                </div>
+              </section>
+            </div>
+          </div>
+          <section id="adoption" class="option-row" aria-label="Name your pup">
+            <label for="pet-name">Pup name</label>
+            <input id="pet-name" name="petName" type="text" maxlength="4096" placeholder="Optional" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-describedby="name-count pet-detail">
+            <span id="name-count" class="name-count" title="16 characters maximum">0/16</span>
+          </section>
+          <div class="hardware-controls" role="group" aria-label="Handheld controls">
+            <button type="button" id="left-btn" class="toy-key">
+              <span class="key-cap" aria-hidden="true">
+                <svg class="adopt-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M5 10h14v4H5z"/></svg>
+                <svg class="care-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M5 10h14l3 8H2l3-8Zm-3 9h20v2H2zM6 8V6h2V4h3v4zm6 0V5h2V3h3v2h2v3z"/></svg>
+              </span><span class="button-label">Prev</span>
+            </button>
+            <button type="button" id="mid-btn" class="toy-key middle-key">
+              <span class="key-cap" aria-hidden="true">
+                <svg class="adopt-icon" viewBox="0 0 24 24" fill="currentColor"><ellipse cx="5" cy="9" rx="2.5" ry="3" transform="rotate(-25 5 9)"/><ellipse cx="10" cy="5.4" rx="2.4" ry="3.1"/><ellipse cx="15.5" cy="5.8" rx="2.4" ry="3.1"/><ellipse cx="20" cy="9.8" rx="2.4" ry="3" transform="rotate(24 20 9.8)"/><path d="M5.8 16.7c0-2.7 2.5-3.5 4-6 .9-1.4 3.6-1.4 4.5.2 1.4 2.5 4 3.3 4 6 0 2.5-2 3.5-4.1 2.8a6.2 6.2 0 0 0-4 0c-2.4.8-4.4-.4-4.4-3z"/></svg>
+                <svg class="care-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2c-2 3.4-7.5 9-7.5 13.2A7.5 7.5 0 0 0 12 22a7.5 7.5 0 0 0 7.5-6.8C19.5 11 14 5.4 12 2Zm-4 12c.7 0 .8.5.9 1.4A3.4 3.4 0 0 0 12 18c1.3.1 1.3 1.7 0 1.7A5 5 0 0 1 7.1 15c0-.6.4-1 .9-1Z"/></svg>
+              </span><span class="button-label">Adopt</span>
+            </button>
+            <button type="button" id="right-btn" class="toy-key">
+              <span class="key-cap" aria-hidden="true">
+                <svg class="adopt-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z"/></svg>
+                <svg class="care-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="8.6"/><path d="M5 6.2c4.5.4 6.6 2.8 6.6 6.4S14 18.1 18.5 18"/></svg>
+              </span><span class="button-label">Next</span>
+            </button>
+          </div>
+          <div id="care-tools" class="hardware-controls care-tools" role="group" aria-label="More pup care">
+            <button type="button" id="clean-btn" class="toy-key" aria-keyshortcuts="4" title="Clean (4)">
+              <span class="key-cap" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="m15.3 2-6.1 7m-3.4-.4 6.3 5.4-2.7 3.2-7-3.8 1.8-4.1 1.6-.7Z"/><path d="m6.5 11.9-1.1 2.4m3.5-.7-1.2 2.2"/></svg></span><span class="button-label">Clean</span>
+            </button>
+            <button type="button" id="bath-btn" class="toy-key middle-key" aria-keyshortcuts="5" title="Bath (5)">
+              <span class="key-cap" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 10h16m-15 0 1.1 4.1c.3 1 1.2 1.6 2.2 1.6h7.4c1 0 1.9-.6 2.2-1.6L17 10M5 16l-.6 1.4m10.5-1.4.6 1.4"/><circle cx="7.1" cy="6.3" r="1.6"/><circle cx="11.7" cy="4" r="1.2"/></svg></span><span class="button-label">Bath</span>
+            </button>
+            <button type="button" id="growth-btn" class="toy-key" aria-controls="growth-card" aria-expanded="false" aria-keyshortcuts="6" title="Stats (6)">
+              <span class="key-cap" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 20 20" style="fill:currentColor;stroke:none"><path d="M2 12h4v6H2zm6-5h4v11H8zm6-5h4v16h-4z"/></svg></span><span class="button-label">Stats</span>
+            </button>
+          </div>
+          <div class="collar-wrap" aria-hidden="true"><i class="collar-band"></i></div>
+          <div class="lower-hardware">
+            <span class="grille" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+            <i class="collar-rivet" aria-hidden="true"></i>
+            <span class="collar-tag puppy-tag" aria-hidden="true"></span>
+            <button type="button" id="walk-btn" class="toy-key walk-key" aria-keyshortcuts="W" title="Walk (W)">
+              <span class="key-cap collar-tag">Walk</span>
+            </button>
+            <i class="collar-rivet" aria-hidden="true"></i>
+          </div>
+        </article>
+      </div>
+      <div class="pet-feedback">
+        <p id="save-warning" role="status" hidden></p>
+      </div>
+      <noscript>Enable JavaScript to play Paws in Pixels.</noscript>
+    </div>
+  </main>
+  <dialog id="account-dialog" class="account-dialog" aria-labelledby="account-dialog-title">
+    <header>
+      <h2 id="account-dialog-title">Sign in to Paws in Pixels</h2>
+      <button id="account-close" type="button" aria-label="Close" autofocus>×</button>
+    </header>
+    <form id="account-login" method="dialog">
+      <p>Use your Paws in Stride account to save your pup and play on another device.</p>
+      <label for="account-email">Email</label>
+      <input id="account-email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      <label for="account-password">Password</label>
+      <input id="account-password" type="password" autocomplete="current-password" required>
+      <a class="account-reset" href="https://pawsinstride.com/portal/forgot-password.html" target="_blank" rel="noopener noreferrer">Forgot password?</a>
+      <button id="account-submit" class="account-primary" type="submit">Sign in</button>
+      <p class="account-register">New to Paws in Stride? <a href="https://pawsinstride.com/portal/signup.html" target="_blank" rel="noopener noreferrer">Create an account</a></p>
+    </form>
+    <div id="account-conflict" hidden>
+      <p id="account-conflict-note">Your account and this device have different pups. Which would you like to play with?</p>
+      <button id="account-use-cloud" type="button" class="account-primary">Use account pup</button>
+      <button id="account-use-device" type="button" class="account-secondary">Keep playing on this device</button>
+      <button id="account-replace" type="button" class="account-secondary" hidden>Save this device’s progress</button>
+    </div>
+    <form id="account-rename" method="dialog" hidden>
+      <p>Choose a friendly name for your account save. Your pup keeps its age and progress.</p>
+      <label for="account-new-name">Pup name · up to 16 characters</label>
+      <input id="account-new-name" type="text" autocomplete="off" spellcheck="false" enterkeyhint="done" required aria-describedby="account-error">
+      <button type="submit" class="account-primary">Save My Pup</button>
+    </form>
+    <p id="account-error" role="alert"></p>
+  </dialog>
+</body>
+</html>

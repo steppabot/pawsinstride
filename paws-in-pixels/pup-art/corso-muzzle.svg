@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 85">
+  <defs>
+    <radialGradient id="mask" cy=".3" r=".7">
+      <stop stop-color="#606574"/><stop offset=".72" stop-color="#424551"/><stop offset="1" stop-color="#232735"/>
+    </radialGradient>
+    <radialGradient id="chin" cy=".77">
+      <stop stop-color="#91848a"/><stop offset="1" stop-color="#35323e"/>
+    </radialGradient>
+    <linearGradient id="snout" x2="0" y2="1">
+      <stop stop-color="#7e8794"/><stop offset=".31" stop-color="#4c5463"/><stop offset="1" stop-color="#2b303c"/>
+    </linearGradient>
+    <linearGradient id="nose" x2=".1" y2="1">
+      <stop stop-color="#6f7381"/><stop offset=".46" stop-color="#202434"/><stop offset="1" stop-color="#11121a"/>
+    </linearGradient>
+  </defs>
+  <!-- Paired folds, chin, broad dropped jowls and shiny nose. -->
+  <path fill="url(#mask)" d="M9 62Q13 24 52 13Q90 3 128 13Q167 24 171 62Q155 49 147 72H34Q27 49 9 62"/>
+  <rect x="54" y="42" width="72" height="38" rx="17" fill="url(#chin)" stroke="#232531" stroke-width="2"/>
+  <path fill="url(#snout)" stroke="#31303b" stroke-width="2"
+    d="M90 54Q43 91 30 73C22 57 37 25 53 17Q90 1 127 17C143 25 158 57 150 73Q137 91 90 54Z"/>
+  <path d="M38 72Q49 87 90 56Q129 87 142 72M90 56V40" stroke="#1c1d28" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+  <path d="M35 63Q34 29 55 23Q42 33 35 63M145 63Q146 29 125 23Q138 33 145 63" fill="#99a3ad" opacity=".5"/>
+  <g fill="#272938"><circle cx="51" cy="52" r="2.6"/><circle cx="57" cy="61" r="2.6"/><circle cx="64" cy="52" r="2.6"/>
+    <circle cx="129" cy="52" r="2.6"/><circle cx="123" cy="61" r="2.6"/><circle cx="116" cy="52" r="2.6"/>
+  </g>
+  <path d="M62 30Q54 8 75 7H105Q126 8 118 30C113 47 67 47 62 30" fill="url(#nose)" stroke="#23232f" stroke-width="2"/>
+  <ellipse cx="76" cy="14" rx="8" ry="3" fill="#bbc3ca"/>
+  <path d="M66 31Q70 16 78 29L76 34M114 31Q110 16 102 29L104 34" fill="#101018"/>
+</svg>

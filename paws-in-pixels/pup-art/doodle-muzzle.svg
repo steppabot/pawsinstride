@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 80">
+ <defs>
+  <radialGradient id="cream" cx=".44" cy=".28" r=".72">
+   <stop stop-color="#fff8db"/><stop offset=".68" stop-color="#ffebb7"/><stop offset="1" stop-color="#d9904a"/>
+  </radialGradient>
+  <linearGradient id="nose" x2=".2" y2=".95">
+   <stop stop-color="#a06644"/><stop offset=".42" stop-color="#543327"/><stop offset="1" stop-color="#271d20"/>
+  </linearGradient>
+  <linearGradient id="pink" x2=".2" y2="1">
+   <stop stop-color="#982940"/><stop offset=".45" stop-color="#fb7c79"/><stop offset="1" stop-color="#e05665"/>
+  </linearGradient>
+ </defs>
+ <path fill="url(#cream)" d="M4 61Q9 59 9 48Q10 31 29 23Q34 10 56 10L88 10Q110 10 115 23Q134 31 135 48Q135 59 140 61Q132 63 125 58Q124 71 102 66Q73 86 42 66Q20 72 19 58Q12 63 4 61Z"/>
+ <path d="M55 49Q56 69 72 68Q85 69 89 49L73 43Z" fill="#542c26"/>
+ <path d="M61 50C62 74 82 74 83 50Q72 49 61 50Z" fill="url(#pink)"/>
+ <g fill="none" stroke-linecap="round">
+  <path stroke="#6e3c25" stroke-width="3.6" d="M72 27V43M50 46Q59 53 72 43Q84 53 94 46"/>
+  <path stroke="#d38b45" opacity=".64" stroke-width="3" d="M37 29Q22 35 23 49M108 29Q122 35 121 49"/>
+  <path stroke="#fffdeb" opacity=".8" stroke-width="3" d="M42 29Q28 35 28 43M26 30Q17 36 17 40M103 29Q110 31 115 39"/>
+ </g>
+ <path d="M50 17Q50 5 72 6Q95 5 94 17Q92 33 72 34Q52 32 50 17Z" fill="url(#nose)"/>
+ <ellipse cx="63" cy="13" rx="6" ry="2.5" fill="#fff6c9" opacity=".63"/>
+</svg>

@@ -1,0 +1,140 @@
+/* Domino's ink is printed into the ivory shell. The screen and keys sit above it. */
+:root[data-skin="domino"] .toy-case {
+  --print: #302b28;
+  border-color: #aa9580;
+  background:
+    url("./pup-art/skin-domino-markings.webp") center / 100% 100% no-repeat,
+    radial-gradient(ellipse at 31% 15%, #fffaf1 0%, #f8eddf 43%, transparent 78%),
+    linear-gradient(106deg, #f2dec6 3%, #f5e6d8 28%, #f3e3d6 79%, #e5d2c3);
+  box-shadow:
+    inset 0 3px 1px #fffef9,
+    inset 4px 3px 5px #fffaf0,
+    inset -6px -9px 7px #a688745e,
+    inset 4px -5px 3px #c5ae99,
+    inset -2px 0 2px #fffcf3,
+    0 4px 0 #a58b75,
+    1px 9px 7px #47392e47;
+}
+:root[data-skin="domino"] .toy-case::before {
+  border-color: #fff9f2ac;
+  background: linear-gradient(123deg, #ffffff14, transparent 33%, #64584c06);
+}
+
+:root[data-skin="domino"] .dog-ear {
+  pointer-events: none;
+  z-index: 3;
+  top: 2.1%;
+  width: 31%;
+  height: auto;
+  aspect-ratio: 160 / 194;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+  background: url("./pup-art/skin-domino-ears.webp") left top / 200% 100% no-repeat;
+  filter: drop-shadow(0 1.5px 1px #65564444);
+}
+:root[data-skin="domino"] .dog-ear::after { display: none; }
+:root[data-skin="domino"] .dog-ear-left { left: .4%; }
+:root[data-skin="domino"] .dog-ear-right {
+  right: .4%;
+  background-position: right top;
+}
+
+/* Dark enamel eyes, arched brows, and a shaped muzzle molded in the same ivory. */
+:root[data-skin="domino"] .dog-eye {
+  background: radial-gradient(ellipse at 32% 23%, #fff 0 9%, #66615a 12% 19%, #252321 30%, #171716 80%, #504842);
+  box-shadow: 0 1px 1px #fffdf8, 0 -1px 1px #a48e7e8f;
+}
+:root[data-skin="domino"] .brow {
+  height: 13%;
+  width: 9%;
+  border: 0 solid #342f2a;
+  border-top-width: 2.5px;
+  background: none;
+  box-shadow: none;
+}
+:root[data-skin="domino"] .cheek {
+  color: #322b26;
+  box-shadow: 4px 3px 0 #50423a, -4px 3px 0 #51443b;
+}
+:root[data-skin="domino"] .muzzle {
+  background: none;
+  box-shadow: none;
+}
+:root[data-skin="domino"] .muzzle::before,
+:root[data-skin="domino"] .muzzle::after {
+  position: absolute;
+  content: "";
+  top: 2%;
+  bottom: 0;
+  width: 58%;
+  border-radius: 55% 48% 49% 49%;
+  background: radial-gradient(ellipse at 40% 27%, #fffbf3, #f6eadd 62%, #e7d3be 94%);
+  box-shadow: inset 0 1px 1px #fffefa, 0 1.5px 1.5px #aa8a6d8c;
+}
+:root[data-skin="domino"] .muzzle::after { right: 0; }
+:root[data-skin="domino"] .muzzle::before { left: 0; }
+:root[data-skin="domino"] .dog-nose {
+  z-index: 1;
+  background: radial-gradient(ellipse at 34% 18%, #b3aea4 0%, #7f776e 14%, #35332f 31%, #211f1d 67%, #121311 98%);
+  box-shadow: inset 0 1px .5px #eee2cd80, 0 1px .5px #b39e86;
+}
+:root[data-skin="domino"] .smile {
+  z-index: 1;
+  background: #453b31;
+}
+:root[data-skin="domino"] .smile::before,
+:root[data-skin="domino"] .smile::after { border-bottom-color: #756352; }
+:root[data-skin="domino"] .glass-rim {
+  border-color: #423a32;
+  background: linear-gradient(135deg, #423e36, #2e2c28 52%, #1f211e);
+  box-shadow: 0 -2px 3px #9b8a78, 0 2px 1px #fff9ed, inset 1px 1.5px 1px #7c7567, inset -1px -2px 2px #292821;
+}
+:root[data-skin="domino"] .bezel-title { --bezel-ink: #fff0ce; }
+:root[data-skin="domino"] .bezel-title i { background-image: repeating-linear-gradient(115deg, #dfca98 0 5px, transparent 5px 7px); }
+:root[data-skin="domino"] .toy-key .button-label { text-shadow: 0 1px #fffaf2; }
+
+:root[data-skin="domino"] .hardware-controls .key-cap {
+  color: #f7f3e9;
+  border-color: #232b2c;
+  background: radial-gradient(ellipse at 33% 20%, #64767c, #455962 56%, #303d44 90%);
+  box-shadow: inset 0 2px 1px #99a6a6, inset -1px -3px 3px #253238, 0 3px 0 #292f2f, 0 4px 0 2px #bdaa98, 0 5px 2px 2px #fcf2e2;
+}
+:root[data-skin="domino"] .hardware-controls .middle-key .key-cap {
+  color: #fff6dc;
+  border-color: #861d21;
+  background: radial-gradient(ellipse at 33% 19%, #e25249, #cf3431 54%, #a61d20 91%);
+  box-shadow: inset 0 2px 1px #fa9790, inset -1px -3px 3px #a22222, 0 3px 0 #7b2420, 0 4px 0 2px #bfa998, 0 5px 2px 2px #fcf2e2;
+}
+:root[data-skin="domino"] #bath-btn .key-cap {
+  color: #3a3934;
+  border-color: #b1957c;
+  background: radial-gradient(ellipse at 34% 17%, #fffaf1, #f5e6d4 55%, #e6cfb7 92%);
+  box-shadow: inset 0 2px 1px #fffdf8, inset -1px -3px 3px #d7bda3, 0 3px 0 #a48a70, 0 4px 0 2px #d0bca8, 0 5px 2px 2px #fcf2e2;
+}
+:root[data-skin="domino"] #bath-btn svg { filter: drop-shadow(0 1px 0 #fff7e4); }
+:root[data-skin="domino"] #pet-name {
+  color: #40382f;
+  background: #fff9f1;
+  border-color: #a58e7a;
+  box-shadow: inset 1px 2px 2px #b6a18f55, 0 1px 0 #fffdf5;
+}
+:root[data-skin="domino"] #pet-name::placeholder { color: #74695e; }
+:root[data-skin="domino"] .toy-key:focus-visible,
+:root[data-skin="domino"] #pet-name:focus-visible { outline-color: #244f72; }
+
+:root[data-skin="domino"] .collar-band {
+  background:
+    linear-gradient(90deg, #771a2099 4%, transparent 32% 67%, #67121a99 96%),
+    repeating-linear-gradient(118deg, #ffd2b71c 0 .6px, transparent .7px 3px),
+    linear-gradient(180deg, #ac252a 21%, #d54239 57%, #bd302c 76%, #982226 98%);
+  box-shadow: inset 0 -2px 0 #771e20;
+}
+:root[data-skin="domino"] .collar-band::before,
+:root[data-skin="domino"] .collar-band::after { border-bottom-color: #f6b8a6d9; }
+:root[data-skin="domino"] .collar-rivet { box-shadow: 0 1px 1px #5c2421; }
+:root[data-skin="domino"] .grille i {
+  background: #897868;
+  box-shadow: inset 0 1px 1px #675647, 0 1px .5px #fff8ec;
+}

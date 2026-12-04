@@ -1,0 +1,113 @@
+/* Corgi and Shepherd share a pointed-ear mold with individual ear profiles
+   and painted coat markings. The markings clip to the rounded case itself. */
+:root[data-skin="corgi"] .pup-page {
+  --pup-ear: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 115 140'%3E%3Cdefs%3E%3ClinearGradient id='coat' x2='.72' y2='.5'%3E%3Cstop offset='0%25' stop-color='%23914626'/%3E%3Cstop offset='25%25' stop-color='%23e18341'/%3E%3Cstop offset='50%25' stop-color='%23ffb75e'/%3E%3Cstop offset='75%25' stop-color='%23ec8f45'/%3E%3Cstop offset='100%25' stop-color='%23903717'/%3E%3C/linearGradient%3E%3ClinearGradient id='bowl' x2='.72' y2='.5'%3E%3Cstop offset='0%25' stop-color='%239f4939'/%3E%3Cstop offset='50%25' stop-color='%23e98668'/%3E%3Cstop offset='100%25' stop-color='%23ffc090'/%3E%3C/linearGradient%3E %3ClinearGradient id='shade' x2='0' y2='1'%3E%3Cstop stop-color='%23fffad3' stop-opacity='.4'/%3E%3Cstop offset='.38' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23702a19' stop-opacity='.6'/%3E%3C/linearGradient%3E %3Cpath id='p' d='M33 133C14 117 -1 54 4 19Q6 -3 27 5C57 16 88 45 112 87Z'/%3E%3C/defs%3E %3Cuse href='%23p' fill='url(%23coat)' stroke='%23914626' stroke-width='2.6'/%3E %3Cuse href='%23p' fill='url(%23shade)'/%3E %3Cpath d='M6 41Q1 -12 41 14' fill='none' stroke='%23fff8db' stroke-width='2.6' stroke-opacity='.39' stroke-linecap='round'/%3E %3Cg transform='translate(16 23) scale(.67)'%3E%3Cuse href='%23p' fill='url(%23bowl)' stroke='%23914626' stroke-width='5' stroke-opacity='.68'/%3E %3Cpath d='M6 41Q1 -12 41 14' fill='none' stroke='%23914626' stroke-opacity='.3' stroke-width='5'/%3E%3C/g%3E%3C/svg%3E");
+  --pup-face: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 180'%3E%3ClinearGradient id='coat' x2='.12' y2='.62'%3E%3Cstop stop-color='%23fffdf4'/%3E%3Cstop offset='1' stop-color='%23ffdfb7'/%3E%3C/linearGradient%3E%3Cpath d='M156 0 C183 48 156 66 138 76 Q83 97 40 63 L44 74 Q26 69 16 55 C20 103 60 148 74 165L286 165C300 148 340 103 344 55Q334 69 316 74L320 63Q277 97 222 76C204 66 177 48 204 0Z' fill='url(%23coat)'/%3E%3C/svg%3E");
+  --coat: linear-gradient(120deg,#f59e53,#ef8938 50%,#c65c22);
+  --bib: radial-gradient(ellipse 39% 38% at 50% 78%,#fff7e3 40%,#ffdfa7 99.2%,transparent 100%);
+  --trim:#994420;
+  --print:#633721;
+  --cuff:#265f51;
+  --gleam:#599982;
+  --shade:#123c37;
+  --accent:#b8512f;
+  --bright:#e28753;
+  --tag-gold:#f8bb42;
+}
+:root[data-skin="german-shepherd"] .pup-page {
+  --pup-ear: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 115 140'%3E%3Cdefs%3E%3ClinearGradient id='coat' x2='.72' y2='.5'%3E%3Cstop offset='0%25' stop-color='%23261b24'/%3E%3Cstop offset='25%25' stop-color='%23483039'/%3E%3Cstop offset='50%25' stop-color='%23785244'/%3E%3Cstop offset='75%25' stop-color='%23503a34'/%3E%3Cstop offset='100%25' stop-color='%2322191b'/%3E%3C/linearGradient%3E%3ClinearGradient id='bowl' x2='.72' y2='.5'%3E%3Cstop offset='0%25' stop-color='%23793932'/%3E%3Cstop offset='50%25' stop-color='%23da8055'/%3E%3Cstop offset='100%25' stop-color='%23ffc269'/%3E%3C/linearGradient%3E %3ClinearGradient id='shade' x2='0' y2='1'%3E%3Cstop stop-color='%23fffad3' stop-opacity='.4'/%3E%3Cstop offset='.38' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23702a19' stop-opacity='.6'/%3E%3C/linearGradient%3E %3Cpath id='p' d='M20 138Q3 127 10 71Q20 -19 42 8Q77 38 105 102Z'/%3E%3C/defs%3E %3Cuse href='%23p' fill='url(%23coat)' stroke='%23261b24' stroke-width='2.6'/%3E %3Cuse href='%23p' fill='url(%23shade)'/%3E %3Cpath d='M16 54Q24 -13 45 14' fill='none' stroke='%23fff8db' stroke-width='2.6' stroke-opacity='.39' stroke-linecap='round'/%3E %3Cg transform='translate(16 23) scale(.67)'%3E%3Cuse href='%23p' fill='url(%23bowl)' stroke='%23261b24' stroke-width='5' stroke-opacity='.68'/%3E %3Cpath d='M16 54Q24 -13 45 14' fill='none' stroke='%23261b24' stroke-opacity='.3' stroke-width='5'/%3E%3C/g%3E%3C/svg%3E");
+  --pup-face: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 180'%3E%3ClinearGradient id='coat' x2='.12' y2='.62'%3E%3Cstop stop-color='%23775246'/%3E%3Cstop offset='1' stop-color='%23302633'/%3E%3C/linearGradient%3E%3Cpath d='M0 0H360V168Q332 123 312 44L326 46Q278 6 231 23Q252 28 247 52Q247 61 236 66L245 61Q216 54 222 106H138Q144 54 115 61L124 66Q113 61 113 52Q108 28 129 23Q82 6 34 46L48 44Q28 123 0 168Z' fill='url(%23coat)'/%3E%3C/svg%3E");
+  --coat: linear-gradient(102deg,#ad6031,#efa85f 16%,#f2b468 43%,#d89042 82%,#9e5029);
+  --bib:radial-gradient(ellipse 16% 40% at -7% 46%,#392a2c 98%,transparent 100%),
+        radial-gradient(ellipse 16% 40% at 107% 46%,#392a2c 98%,transparent 100%);
+  --trim:#51322b;
+  --print:#432922;
+  --cuff:#254477;
+  --gleam:#5b7aab;
+  --shade:#132448;
+  --accent:#49323a;
+  --bright:#88625a;
+  --tag-gold:#9fafce;
+  --tag-mid:#e1edff;
+  --tag-dark:#344668;
+  --tag-ink:#132448;
+}
+:root:is([data-skin="corgi"],[data-skin="german-shepherd"]) .pet-table {padding-top:clamp(min(15vw,64px),calc(28svh - 136px),118px)}
+:root:is([data-skin="corgi"],[data-skin="german-shepherd"]) .dog-ear {
+  width:29%;height:auto;aspect-ratio:115 / 140;top:0;
+  border:0;border-radius:0;box-shadow:none;
+  background:var(--pup-ear) center / contain no-repeat;
+  filter:drop-shadow(0 3px 2px #43281766);
+}
+:root:is([data-skin="corgi"],[data-skin="german-shepherd"]) .dog-ear::after {display:none}
+:root:is([data-skin="corgi"],[data-skin="german-shepherd"]) .dog-ear-left {left:3%;transform:translateY(-36%)}
+:root:is([data-skin="corgi"],[data-skin="german-shepherd"]) .dog-ear-right {right:3%;transform:translateY(-36%) scaleX(-1)}
+:root:is([data-skin="corgi"],[data-skin="german-shepherd"]) .toy-case {
+  border-color:var(--trim);
+  background:var(--pup-face) top / 100% auto no-repeat, var(--bib), var(--coat);
+  box-shadow:inset 0 2px 2px #fff9d0bf, inset 3px 5px 5px #ffead896,
+    inset -4px -8px 6px #6a291a70, inset 3px -5px 3px #67241a65,
+    0 3px 0 var(--trim), 1px 8px 7px #321d1c52;
+}
+:root:is([data-skin="corgi"],[data-skin="german-shepherd"]) .toy-case::before {background:linear-gradient(112deg,#fff8e915, transparent 34%, #792f1b0c)}
+:root:is([data-skin="corgi"],[data-skin="german-shepherd"]) .dog-eye {
+  width:6%;height:26%;
+  background:radial-gradient(ellipse at 34% 28%,#fff 8%,#9e7563 15%,#3c2425 27%,#19151e 59%,#70504a);
+  box-shadow:0 1px 1px #ffdfb4c9,0 -1px 1px #44282db3;
+}
+:root:is([data-skin="corgi"],[data-skin="german-shepherd"]) .dog-nose {
+  background:radial-gradient(ellipse at 31% 22%,#a98a81 5%,#513438 20%,#231c24 64%);
+  box-shadow:0 1px 0 #41232257;
+}
+:root:is([data-skin="corgi"],[data-skin="german-shepherd"]) .muzzle {
+  top:27%;left:31%;width:38%;height:64%;
+  box-shadow:inset 1px 1px 1px #ffedcf9c,inset 0 -2px 2px #80341d34,0 2px 4px #62291b59;
+  background:linear-gradient(150deg,#fffff9,#ffe7bc);
+}
+:root:is([data-skin="corgi"],[data-skin="german-shepherd"]) .brow {background:#ffebbf;box-shadow:inset 0 1px #fff9e5,0 1px #89412577}
+:root:is([data-skin="corgi"],[data-skin="german-shepherd"]) .cheek {top:78%}
+:root[data-skin="german-shepherd"] .brow {background:#f5b665;box-shadow:inset 0 1px #ffcc83,0 1px #63361966}
+:root[data-skin="german-shepherd"] .muzzle {
+  width:31%;left:34.5%;height:68%;
+  background:linear-gradient(142deg,#7e584d,#392931);
+  box-shadow:inset 1px 1px 1px #fbd0a570,0 2px 4px #281a218c;
+}
+:root[data-skin="german-shepherd"] .smile {background:#211820}
+:root[data-skin="german-shepherd"] .smile::before,
+:root[data-skin="german-shepherd"] .smile::after {border-color:#211820}
+:root:is([data-skin="corgi"],[data-skin="german-shepherd"]) .glass-rim {
+  border-color:var(--shade);
+  background:linear-gradient(123deg,var(--cuff),var(--shade));
+  box-shadow:0 -1px 2px var(--trim),0 2px 1px #ffdb9c,
+    inset 1.5px 2px 2px var(--gleam),inset -2px -3px 3px #17182152;
+}
+:root:is([data-skin="corgi"],[data-skin="german-shepherd"]) .bezel-title {--bezel-ink:#fff1cb;--bezel-imprint:0 1px 1px var(--shade)}
+:root:is([data-skin="corgi"],[data-skin="german-shepherd"]) .lcd-window {
+  --lcd-ink:var(--shade);--lcd-accent:var(--cuff);
+  --lcd-paper:#fff5df;--lcd-panel:#edf2db;--lcd-strip:#cee7d4;--lcd-rule:#88ab8f;
+}
+:root[data-skin="german-shepherd"] .lcd-window {
+  --lcd-panel:#e9eff7;--lcd-strip:#c6d9f4;--lcd-rule:#92a7c7;
+}
+:root:is([data-skin="corgi"],[data-skin="german-shepherd"]) .hardware-controls .key-cap {
+  color:#fff4d7;border-color:var(--shade);
+  background:radial-gradient(ellipse at 34% 16%,var(--gleam),var(--cuff) 59%,var(--shade));
+  box-shadow:inset 0 2px 2px #ffeddca6,inset -1px -3px 3px #2511204f,
+    0 2px 0 var(--shade),0 3px 0 1px #63261d63,0 4px 2px 2px #ffefc996;
+}
+:root:is([data-skin="corgi"],[data-skin="german-shepherd"]) .hardware-controls .middle-key .key-cap {
+  --shade:var(--trim);--gleam:var(--bright);--cuff:var(--accent);
+}
+:root:is([data-skin="corgi"],[data-skin="german-shepherd"]) .toy-key .button-label {text-shadow:0 1px #ffeeceaa}
+:root:is([data-skin="corgi"],[data-skin="german-shepherd"]) .collar-band {
+  background:linear-gradient(90deg,var(--shade) 5%,transparent 35% 70%,var(--shade) 96%),
+    repeating-linear-gradient(118deg,#d0edff17 0 .7px,transparent .8px 3px),
+    linear-gradient(var(--shade) 20%,var(--gleam) 57%,var(--cuff) 78%,var(--shade));
+}
+:root:is([data-skin="corgi"],[data-skin="german-shepherd"]) .collar-tag,
+:root:is([data-skin="corgi"],[data-skin="german-shepherd"]) .walk-key .key-cap {
+  border-color:var(--shade);color:var(--shade);
+  background:linear-gradient(#fff8da,#e7ba70);
+  box-shadow:inset 0 0 0 1px #fbe2ab,0 1.5px 0 1px var(--shade);
+}
+:root:is([data-skin="corgi"],[data-skin="german-shepherd"]) .grille i {background:var(--trim);box-shadow:inset 0 1px 1px var(--print),0 1px .5px #ffefd5}

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 122 201">
+ <defs>
+  <linearGradient id="coat" x2=".18" y2="1">
+   <stop stop-color="#f6b364"/><stop offset=".5" stop-color="#e58a3e"/><stop offset="1" stop-color="#a84b23"/>
+  </linearGradient>
+  <radialGradient id="wave" cx=".32" cy=".23" r=".79">
+   <stop stop-color="#ffce84"/><stop offset=".31" stop-color="#f6a953"/><stop offset=".76" stop-color="#d77932"/><stop offset="1" stop-color="#bd5c29"/>
+  </radialGradient>
+  <radialGradient id="curl" cx=".32" cy=".24" r=".8">
+   <stop stop-color="#ffe4a7"/><stop offset=".36" stop-color="#ffbd68"/><stop offset=".78" stop-color="#e58a39"/><stop offset="1" stop-color="#c36a2e"/>
+  </radialGradient>
+ </defs>
+ <path fill="url(#coat)" stroke="#984923" stroke-width="2" d="M119 26C118 8 98 0 85 6C70 2 47 11 45 26C26 32 18 48 22 64C7 76 4 91 12 104C0 122 1 136 9 148C5 161 10 180 24 184C33 205 59 201 64 188C73 184 77 168 69 158C79 148 76 131 68 121C77 107 77 95 72 85C84 80 89 67 88 58C105 55 116 41 119 26Z"/>
+ <g fill="url(#wave)">
+  <path d="M19 156Q48 132 68 159C76 170 69 185 61 185C50 203 31 193 25 181Q12 178 19 156Z"/>
+  <path d="M26 125Q41 102 64 120Q84 147 62 164Q72 182 52 185C30 186 36 168 27 167Z"/>
+  <path d="M22 130C4 153 10 182 30 182Q50 177 42 157Q33 144 38 134Z"/>
+  <path d="M18 104C2 116 3 142 15 152Q23 132 39 134Q40 119 31 105Z"/>
+  <path d="M67 75Q80 99 66 119C51 137 69 135 58 153Q52 138 42 136C22 130 21 110 26 100Z"/>
+  <path d="M20 110C4 100 8 75 29 64Q14 38 49 28Q56 23 67 28L61 85Z"/>
+ </g>
+ <g fill="url(#curl)">
+  <path d="M34 91Q18 100 19 120C22 144 40 146 29 164Q51 155 42 135C34 118 50 115 49 105Z"/>
+  <path d="M47 15Q75 -2 86 9Q107 -1 117 25Q112 48 86 55Q82 77 66 82Q72 98 50 115Q56 99 43 92Q31 87 22 97C20 72 39 68 36 55Q33 39 49 30Z"/>
+ </g>
+ <g fill="none" stroke-linecap="round">
+  <path stroke="#a35721" opacity=".35" stroke-width="3" d="M94 30Q70 28 63 53T38 75M44 144Q40 154 33 156M56 170Q59 177 52 181"/>
+  <path stroke="#fff0b8" opacity=".76" stroke-width="3" d="M83 10Q63 5 53 24M44 33Q27 42 27 54M88 31Q73 33 68 49M30 105Q20 118 30 131M18 154L17 160M16 84L18 80"/>
+  <path stroke="#ffdf97" opacity=".69" stroke-width="2.5" d="M40 55Q40 44 48 40M15 114Q8 125 10 132M29 81Q34 74 42 71M50 169Q45 175 51 178"/>
+ </g>
+</svg>

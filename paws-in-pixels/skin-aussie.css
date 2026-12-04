@@ -1,0 +1,100 @@
+/* Copper Aussie. The molded head sits independently above the live LCD. */
+:root[data-skin="aussie"] .pup-page {
+  --print: #352d27;
+}
+
+:root[data-skin="aussie"] .toy-case {
+  border-color: #8d6951;
+  background: linear-gradient(105deg, #fff8dc17, transparent 46%, #7047300b),
+    #ecd5b9 url("pup-art/skin-aussie-merle.webp") center / 100% 100% no-repeat;
+  box-shadow: inset 0 2px 2px #fff8e7, inset 3px 1px 5px #ffead396,
+    inset -4px -7px 5px #81594074, inset 3px -5px 3px #b08b6f,
+    0 3px 0 #8b6950, 1px 8px 7px #38291d56;
+}
+
+:root[data-skin="aussie"] .toy-case::before {
+  background: linear-gradient(112deg, #fff9ef10, transparent 45%, #77543c0d);
+  border-left-color: #fff2d870;
+  border-bottom-color: #efd8b2;
+}
+
+:root[data-skin="aussie"] .dog-ear,
+:root[data-skin="aussie"] .case-face > * {
+  display: none;
+}
+
+:root[data-skin="aussie"] .case-face {
+  pointer-events: none;
+}
+
+:root[data-skin="aussie"] .case-face::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -9%;
+  width: 155%;
+  aspect-ratio: 464 / 143;
+  transform: translateX(-50%);
+  background: url("pup-art/skin-aussie-crown.webp") center bottom / 100% 100% no-repeat;
+}
+
+:root[data-skin="aussie"] .glass-rim {
+  position: relative;
+  border-color: #244844;
+  background: linear-gradient(130deg, #245955 0%, #214b49 55%, #153e3f);
+  box-shadow: 0 -1.5px 2px #745443, 0 2px 1px #f9e5c9,
+    inset 1.5px 2px 2px #8ca69b, inset -2px -3px 2px #153635;
+}
+
+:root[data-skin="aussie"] .bezel-title {
+  --bezel-ink: #fff1cf;
+  --bezel-imprint: 0 1px 1px #163a37;
+}
+
+:root[data-skin="aussie"] .bezel-title i {
+  background: repeating-linear-gradient(115deg, #e6cfa0 0 5px, transparent 5px 7px);
+}
+
+:root[data-skin="aussie"] .hardware-controls .key-cap {
+  color: #fff4d8;
+  border-color: #224744;
+  background: radial-gradient(ellipse at 35% 18%, #548781, #2f6868 60%, #245356);
+  box-shadow: inset 0 2px 1px #9db8a9, inset -1px -3px 3px #224a4e,
+    0 2px 0 #1c3736, 0 3px 0 1px #a38772, 0 4px 2px 2px #fff0d4;
+}
+
+:root[data-skin="aussie"] .hardware-controls .middle-key .key-cap {
+  color: #fff1d6;
+  border-color: #824428;
+  background: radial-gradient(ellipse at 33% 20%, #df874c, #bb5d2b 66%, #984820);
+  box-shadow: inset 0 2px 1px #f0b185, inset -1px -3px 3px #994b2c,
+    0 2px 0 #683e2c, 0 3px 0 1px #a38772, 0 4px 2px 2px #fff0d4;
+}
+
+:root[data-skin="aussie"] .toy-key .button-label {
+  text-shadow: 0 1px #fff1da;
+}
+
+:root[data-skin="aussie"] .collar-band {
+  background: linear-gradient(90deg, #073337 6%, transparent 30% 70%, #173c39 96%),
+    repeating-linear-gradient(118deg, #b5d9c412 0 .7px, transparent .8px 3px),
+    linear-gradient(#194746 20%, #44898a 57%, #286f71 78%, #1a5053);
+}
+
+:root[data-skin="aussie"] .collar-band::before,
+:root[data-skin="aussie"] .collar-band::after {
+  border-bottom-color: #e3d7aeaa;
+}
+
+:root[data-skin="aussie"] .collar-tag,
+:root[data-skin="aussie"] .walk-key .key-cap {
+  border-color: #315c55;
+  background: linear-gradient(#fff1cf, #efcea1);
+  box-shadow: inset 0 0 0 1px #ecd8af, 0 1.5px 0 1px #234d48, 0 3px 3px #19312f5c;
+  color: #29443c;
+}
+
+:root[data-skin="aussie"] .grille i {
+  background: #78583f;
+  box-shadow: inset 0 1px 1px #584534, 0 1px .5px #ffefd5;
+}

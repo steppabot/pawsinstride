@@ -1,0 +1,62 @@
+/* A real-size charm hangs in the space reserved below the controls. */
+.pup-page {
+  --tag-gold:#f1c365;
+  --tag-mid:#ffe7a2;
+  --tag-dark:#764825;
+  --tag-ink:#563217;
+}
+:root[data-skin="poodle"] .pup-page {
+  --tag-gold:#edac92;
+  --tag-mid:#ffdacc;
+  --tag-dark:#8b4c3e;
+  --tag-ink:#662936;
+}
+:root[data-skin="aussie"] .pup-page {
+  --tag-gold:#da9867;
+  --tag-mid:#ffce9b;
+  --tag-dark:#783c20;
+  --tag-ink:#49241c;
+}
+.pup-name-tag {
+  --tag-height:clamp(45px,16cqw,56px);
+  display:none;
+  position:absolute;
+  inset:calc(100% - 8px) 0 auto;
+  justify-content:center;
+  pointer-events:none;
+  filter:drop-shadow(1px 4px 2px #281a136e);
+}
+.pup-page[data-mode="care"] .pup-name-tag:not([hidden]) { display:flex }
+.pup-page[data-mode="care"]:has(.pup-name-tag:not([hidden])) .pet-feedback:has(#save-warning:not([hidden])) {
+  padding-top:36px;
+}
+#tag-preview {
+  min-width:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.pup-name-tag svg, #tag-preview svg {
+  width:auto;
+  height:var(--tag-height,27px);
+  max-width:100%;
+  display:block;
+}
+.pup-name-tag text, #tag-preview text {
+  font:700 15px system-ui;
+  letter-spacing:0;
+  fill:var(--tag-ink);
+  text-shadow:0 1px 0 #fff8dc;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .pup-name-tag svg {
+    transform-origin:center top;
+    animation:pup-tag-swing .88s ease-in-out;
+  }
+  @keyframes pup-tag-swing {
+    0% { transform:rotate(calc(-1 * var(--tag-angle))) }
+    32% { transform:rotate(calc(.68 * var(--tag-angle))) }
+    61% { transform:rotate(calc(-.35 * var(--tag-angle))) }
+    84% { transform:rotate(calc(.14 * var(--tag-angle))) }
+  }
+}

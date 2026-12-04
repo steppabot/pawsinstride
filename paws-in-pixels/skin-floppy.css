@@ -1,0 +1,148 @@
+
+:root:is([data-skin=labrador],[data-skin=black-lab],[data-skin=chocolate-lab]) .toy-case {
+  --print:#203c54;
+  --coat:#f9dd9c; --shine:#fff7db; --honey:#edbc68; --ochre:#cf8740; --edge:#a36b35;
+  --link:#2371a0; --deep:#173d60; --bright:#55a2c5; --bezel:#265d82; --ink:#142f49;
+  --ivory:#ffedbf; --toast:#ac7543;
+}
+:root[data-skin=dachshund] .toy-case {
+  --print:#fff5d9;
+  --coat:#aa5031; --shine:#d78750; --honey:#903d27; --ochre:#682d21; --edge:#50201b;
+  --link:#1f6353; --deep:#124037; --bright:#4d947c; --bezel:#245c4c; --ink:#102d27;
+  --ivory:#ffc578; --toast:#87411c;
+}
+:root:is([data-skin=labrador],[data-skin=black-lab],[data-skin=chocolate-lab]) .lcd-window {
+  --lcd-paper:#fff7e6; --lcd-panel:#f7efdd; --lcd-ink:#183b56;
+  --lcd-accent:#245c86; --lcd-rule:#87a4b5; --lcd-strip:#cee8f5;
+}
+:root[data-skin=dachshund] .lcd-window {
+  --lcd-paper:#fff1e3; --lcd-panel:#f7e6d0; --lcd-ink:#442820;
+  --lcd-accent:#245441; --lcd-rule:#85aa98; --lcd-strip:#d5ead6; --lcd-strip-ink:#214437;
+}
+:root[data-skin=dachshund] .pup-page {
+  --tag-gold:#efb450; --tag-mid:#ffda96; --tag-dark:#663f21; --tag-ink:#592711;
+}
+:root:is([data-skin=labrador],[data-skin=black-lab],[data-skin=chocolate-lab],[data-skin=dachshund]) .toy-case {
+  border-color:var(--edge);
+  background:
+    radial-gradient(ellipse 82% 53% at 36% 12%,var(--shine), transparent),
+    radial-gradient(ellipse 62% 70% at 43% 69%,var(--coat) 39%,var(--honey) 87%,var(--ochre));
+  box-shadow:inset 2px 3px 2px #fff8dc93,inset 5px 2px 4px var(--shine),inset -6px -7px 7px var(--ochre),
+    inset -3px -4px 2px var(--edge),0 3px 0 var(--edge),1px 8px 6px #32251f48;
+}
+:root:is([data-skin=labrador],[data-skin=black-lab],[data-skin=chocolate-lab],[data-skin=dachshund]) .toy-case::before {border-color:#fff6d957;background:linear-gradient(120deg,#fff6e313, transparent 47%)}
+:root:is([data-skin=labrador],[data-skin=black-lab],[data-skin=chocolate-lab],[data-skin=dachshund]) .dog-ear {
+  z-index:3;top:1.3%;width:26%;height:auto;pointer-events:none;
+  filter:drop-shadow(2px 3px 2px #5026135c);
+  border:none;border-radius:0;box-shadow:none;transform:none;background:var(--ear) 50% 50% / contain no-repeat;
+}
+:root:is([data-skin=labrador],[data-skin=black-lab],[data-skin=chocolate-lab],[data-skin=dachshund]) .dog-ear::after {display:none}
+:root:is([data-skin=labrador],[data-skin=black-lab],[data-skin=chocolate-lab],[data-skin=dachshund]) .dog-ear-left {left:0}
+:root:is([data-skin=labrador],[data-skin=black-lab],[data-skin=chocolate-lab],[data-skin=dachshund]) .dog-ear-right {right:0;transform:scaleX(-1)}
+:root:is([data-skin=labrador],[data-skin=black-lab],[data-skin=chocolate-lab],[data-skin=dachshund]) .dog-eye {
+  height:clamp(10px,3.9cqw,15px);width:clamp(9px,3.6cqw,14px);
+  background: radial-gradient(circle at 33% 24%,white 0 8%,#fae9c895 12%,transparent 24%),
+    radial-gradient(ellipse at 52% 39%,#281d21 0 50%,#724328 63%,#40281e 77%);
+  box-shadow:0 -1px 2px var(--edge),0 1px 1px var(--ivory);
+}
+:root:is([data-skin=labrador],[data-skin=black-lab],[data-skin=chocolate-lab],[data-skin=dachshund]) .brow {
+  background:linear-gradient(165deg,#ffe1a3,#eeaf47);
+  box-shadow:0 1px 2px #6538164a,inset 0 1px 1px #ffead07d;
+}
+:root:is([data-skin=labrador],[data-skin=black-lab],[data-skin=chocolate-lab],[data-skin=dachshund]) .cheek {color:var(--ochre);box-shadow:4px 2px 0 currentColor,-4px 2px 0 currentColor;opacity:.6}
+:root:is([data-skin=labrador],[data-skin=black-lab],[data-skin=chocolate-lab],[data-skin=dachshund]) .muzzle {
+  background:radial-gradient(ellipse at 36% 22%,#fffbee,var(--ivory) 62%,#eabd77);
+  border-radius:46% 46% 38% 38%/66% 66% 39% 39%;height:68%;top:22%;width:31%;left:34.5%;
+  box-shadow:inset 0 1px 2px #fffbe5ca,0 2px 2px #5e2e224a;
+}
+:root:is([data-skin=labrador],[data-skin=black-lab],[data-skin=chocolate-lab],[data-skin=dachshund]) .dog-nose {
+  background:radial-gradient(ellipse 35% 30% at 32% 21%,#c8b2a3cd,transparent),
+    radial-gradient(ellipse at 44% 24%,#63483b,#302527 66%);
+  box-shadow:inset 0 1px 1px #ffdfba60,0 1px 1px #9c5f3d73;
+}
+:root[data-skin=dachshund] .muzzle {
+  width:23%; left:38.5%;top:10%;height:84%;
+  background: radial-gradient(ellipse 40% 86% at 50% 0,var(--coat) 30%,transparent),
+    radial-gradient(ellipse at 39% 43%,#ffd396,#e3984f 75%,#bc692e);
+  box-shadow:inset 0 1px 1px #ffcf8b6b,0 2px 3px #4d16164d;
+}
+:root[data-skin=dachshund] .dog-nose {width:50%;left:25%;height:32%;top:29%}
+:root[data-skin=dachshund] .smile {top:60%;height:14%}
+:root[data-skin=dachshund] .brow {width:9%;height:17%;top:17%}
+:root[data-skin=dachshund] .cheek {color:#ffc16b;opacity:.85}
+:root:is([data-skin=labrador],[data-skin=black-lab],[data-skin=chocolate-lab],[data-skin=dachshund]) .glass-rim {
+  background:linear-gradient(143deg,var(--bezel),var(--ink));
+  border-color:var(--ink);box-shadow:inset 1px 2px 1px #fff8d34d,inset -2px -3px 2px #080f253c,0 -2px 3px var(--ochre),0 2px 1px var(--shine);
+}
+:root:is([data-skin=labrador],[data-skin=black-lab],[data-skin=chocolate-lab],[data-skin=dachshund]) .lcd-window {border-color:var(--ink)}
+:root:is([data-skin=labrador],[data-skin=black-lab],[data-skin=chocolate-lab],[data-skin=dachshund]) .bezel-title {--bezel-ink:#fff1c9}
+:root:is([data-skin=labrador],[data-skin=black-lab],[data-skin=chocolate-lab],[data-skin=dachshund]) .hardware-controls .key-cap {
+  color:white;border-color:var(--deep);
+  background:radial-gradient(ellipse at 34% 21%,var(--bright),var(--link) 55%,var(--deep));
+  box-shadow:inset 1px 2px 1px #d3effa98,inset -2px -3px 3px #001b3454,
+    0 3px 0 var(--ink),0 4px 0 2px var(--ochre),0 5px 1px 2px var(--shine);
+}
+:root:is([data-skin=labrador],[data-skin=black-lab],[data-skin=chocolate-lab],[data-skin=dachshund]) .hardware-controls .middle-key .key-cap {
+  background:radial-gradient(ellipse at 34% 24%,#fff5c9,var(--ivory) 45%,#e0a451);
+  border-color:var(--toast);color:var(--deep);
+  box-shadow:inset 1px 2px 1px #fff,inset -2px -3px 3px #90472752,
+    0 3px 0 var(--toast),0 4px 0 2px var(--ochre),0 5px 1px 2px var(--shine);
+}
+:root:is([data-skin=labrador],[data-skin=black-lab],[data-skin=chocolate-lab],[data-skin=dachshund]) .hardware-controls .middle-key svg {filter:drop-shadow(0 1px .5px #fff6e2)}
+:root:is([data-skin=labrador],[data-skin=black-lab],[data-skin=chocolate-lab],[data-skin=dachshund]) .toy-key .button-label {text-shadow:none}
+:root:is([data-skin=labrador],[data-skin=black-lab],[data-skin=chocolate-lab],[data-skin=dachshund]) #pet-name {background:#fff6de;color:var(--ink);border-color:var(--edge);box-shadow:inset 0 1px 3px #642b164b}
+:root:is([data-skin=labrador],[data-skin=black-lab],[data-skin=chocolate-lab],[data-skin=dachshund]) .name-count {color:var(--print)}
+:root:is([data-skin=labrador],[data-skin=black-lab],[data-skin=chocolate-lab],[data-skin=dachshund]) .collar-band {
+  box-shadow:inset 0 -2px 0 var(--ink);
+  background:
+    linear-gradient(90deg,var(--deep),transparent 32% 68%,var(--deep)),
+    var(--weave),
+    linear-gradient(var(--deep),var(--link) 62%,var(--deep));
+}
+:root:is([data-skin=labrador],[data-skin=black-lab],[data-skin=chocolate-lab]) .collar-band {
+  --weave:repeating-linear-gradient(118deg,#fff1ca7a 0 2px,transparent 2px 5px,#fff1ca7a 5px 6px,transparent 6px 20px);
+}
+:root[data-skin=dachshund] .collar-band {
+  --weave:repeating-linear-gradient(45deg,#edb75c83 0 1px,transparent 1px 9px,#14091845 9px 15px,transparent 15px 24px),
+    repeating-linear-gradient(-45deg,#edb75c83 0 1px,transparent 1px 9px,#14091845 9px 15px,transparent 15px 24px);
+}
+:root:is([data-skin=labrador],[data-skin=black-lab],[data-skin=chocolate-lab],[data-skin=dachshund]) .collar-tag, :root:is([data-skin=labrador],[data-skin=black-lab],[data-skin=chocolate-lab],[data-skin=dachshund]) .walk-key .key-cap {color:var(--ink);border-color:var(--toast);background:linear-gradient(#fff3c7 5%,#e7b96a)}
+:root:is([data-skin=labrador],[data-skin=black-lab],[data-skin=chocolate-lab],[data-skin=dachshund]) .grille i {background:var(--ochre);box-shadow:inset 0 1px 1px var(--edge),0 1px 0 var(--shine)}
+:root:is([data-skin=labrador],[data-skin=black-lab],[data-skin=chocolate-lab]) .dog-ear {
+  aspect-ratio:100/139;
+  --ear:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20139%22%20width=%22100%22%20height=%22139%22%3E%20%3Cdefs%3E%20%3ClinearGradient%20id=%22fold%22%20x2=%221%22%20y2=%22.25%22%3E%20%3Cstop%20stop-color=%22%23c88743%22/%3E%3Cstop%20offset=%22.4%22%20stop-color=%22%23efc470%22/%3E%3Cstop%20offset=%22.8%22%20stop-color=%22%23c88743%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%23a26937%22/%3E%20%3C/linearGradient%3E%20%3ClinearGradient%20id=%22shine%22%20x2=%22.27%22%20y2=%221%22%3E%20%3Cstop%20stop-color=%22%23fff%22%20stop-opacity=%22.5%22/%3E%3Cstop%20offset=%22.27%22%20stop-color=%22%23fff%22%20stop-opacity=%220%22/%3E%20%3Cstop%20offset=%22.7%22%20stop-opacity=%220%22/%3E%3Cstop%20offset=%221%22%20stop-opacity=%22.26%22/%3E%20%3C/linearGradient%3E%20%3ClinearGradient%20id=%22edge%22%20x2=%22.12%22%20y2=%221%22%3E%20%3Cstop%20stop-color=%22%23fff%22%20stop-opacity=%22.53%22/%3E%3Cstop%20offset=%22.44%22%20stop-color=%22%23fff%22%20stop-opacity=%22.07%22/%3E%3Cstop%20offset=%22.98%22%20stop-color=%22%23fff%22%20stop-opacity=%22.18%22/%3E%20%3C/linearGradient%3E%20%3C/defs%3E%20%3Cpath%20d=%22M96%2018C96%205%2076%201%2062%204%2049%207%2039%2017%2026%2026%2014%2034%202%2044%202%2059%203%2081%2018%20128%2035%20136%2046%20139%2047%20125%2050%20106%2054%2073%2058%2048%2074%2032%2082%2024%2097%2024%2096%2018Z%22%20fill=%22url%28%23fold%29%22%20stroke=%22%23a26937%22%20stroke-width=%222%22/%3E%20%3Cpath%20d=%22M96%2018C96%205%2076%201%2062%204%2049%207%2039%2017%2026%2026%2014%2034%202%2044%202%2059%203%2081%2018%20128%2035%20136%2046%20139%2047%20125%2050%20106%2054%2073%2058%2048%2074%2032%2082%2024%2097%2024%2096%2018Z%22%20fill=%22url%28%23shine%29%22/%3E%20%3Cpath%20d=%22M42%20134C51%2093%2044%2049%2075%2024Q88%2015%2094%2018Q96%2021%2083%2025C62%2039%2055%2069%2050%20107Q47%20132%2042%20134%22%20fill=%22%23a26937%22%20opacity=%22.27%22/%3E%20%3Cpath%20d=%22M89%2012Q74%201%2057%2010C33%2024%203%2042%206%2062S22%20131%2037%20133%22%20stroke-linecap=%22round%22%20fill=%22none%22%20stroke=%22url%28%23edge%29%22%20stroke-width=%222.4%22/%3E%20%3C/svg%3E");
+}
+:root[data-skin=dachshund] .dog-ear {
+  aspect-ratio:100/212;
+  --ear:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20212%22%20width=%22100%22%20height=%22212%22%3E%20%3Cdefs%3E%20%3ClinearGradient%20id=%22fold%22%20x2=%221%22%20y2=%22.25%22%3E%20%3Cstop%20stop-color=%22%236d3324%22/%3E%3Cstop%20offset=%22.4%22%20stop-color=%22%23a65736%22/%3E%3Cstop%20offset=%22.8%22%20stop-color=%22%236d3324%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%2357261e%22/%3E%20%3C/linearGradient%3E%20%3ClinearGradient%20id=%22shine%22%20x2=%22.27%22%20y2=%221%22%3E%20%3Cstop%20stop-color=%22%23fff%22%20stop-opacity=%22.5%22/%3E%3Cstop%20offset=%22.27%22%20stop-color=%22%23fff%22%20stop-opacity=%220%22/%3E%20%3Cstop%20offset=%22.7%22%20stop-opacity=%220%22/%3E%3Cstop%20offset=%221%22%20stop-opacity=%22.26%22/%3E%20%3C/linearGradient%3E%20%3ClinearGradient%20id=%22edge%22%20x2=%22.12%22%20y2=%221%22%3E%20%3Cstop%20stop-color=%22%23fff%22%20stop-opacity=%22.53%22/%3E%3Cstop%20offset=%22.44%22%20stop-color=%22%23fff%22%20stop-opacity=%22.07%22/%3E%3Cstop%20offset=%22.98%22%20stop-color=%22%23fff%22%20stop-opacity=%22.18%22/%3E%20%3C/linearGradient%3E%20%3C/defs%3E%20%3Cpath%20d=%22M94%2014C84%203%2057%203%2040%2017S20%2050%2018%2085C15%20132%200%20153%203%20183%205%20204%2018%20211%2031%20210%2051%20209%2054%20184%2053%20167%2051%20114%2051%2069%2068%2042%2081%2024%20101%2027%2094%2014Z%22%20fill=%22url%28%23fold%29%22%20stroke=%22%2357261e%22%20stroke-width=%222%22/%3E%20%3Cpath%20d=%22M94%2014C84%203%2057%203%2040%2017S20%2050%2018%2085C15%20132%200%20153%203%20183%205%20204%2018%20211%2031%20210%2051%20209%2054%20184%2053%20167%2051%20114%2051%2069%2068%2042%2081%2024%20101%2027%2094%2014Z%22%20fill=%22url%28%23shine%29%22/%3E%20%3Cpath%20d=%22M92%2018C59%2015%2042%2069%2048%20170Q51%20196%2038%20208Q56%20199%2053%20166C49%20101%2051%2064%2068%2042Q78%2028%2092%2024%22%20fill=%22%2357261e%22%20opacity=%22.27%22/%3E%20%3Cpath%20d=%22M86%2012C44%20-2%2027%2030%2023%2073S4%20155%207%20185Q10%20206%2030%20206%22%20stroke-linecap=%22round%22%20fill=%22none%22%20stroke=%22url%28%23edge%29%22%20stroke-width=%222.4%22/%3E%20%3C/svg%3E");
+}
+
+:root[data-skin=black-lab] .toy-case {
+  --print:#fff2d5; --coat:#333842; --shine:#6b7986; --honey:#242832; --ochre:#15171c; --edge:#0e0f12;
+  --link:#b7313c; --deep:#742030; --bright:#ef5961; --bezel:#922637; --ink:#501725;
+  --ivory:#ffe7aa; --toast:#965d31;
+}
+:root[data-skin=black-lab] .lcd-window {
+  --lcd-paper:#fff6ee; --lcd-panel:#ffebe0; --lcd-ink:#372730; --lcd-accent:#8b2031;
+  --lcd-rule:#d08c83; --lcd-strip:#f5c4bb;
+}
+:root[data-skin=chocolate-lab] .toy-case {
+  --print:#fff2df; --coat:#744737; --shine:#ac7557; --honey:#542e25; --ochre:#40201a; --edge:#331812;
+  --link:#7b519e; --deep:#462851; --bright:#c097df; --bezel:#69407f; --ink:#35193d;
+  --ivory:#ffdac9; --toast:#794235;
+}
+:root[data-skin=chocolate-lab] .lcd-window {
+  --lcd-paper:#fff7ed; --lcd-panel:#f8ebf1; --lcd-ink:#463044; --lcd-accent:#6c3778;
+  --lcd-rule:#bb94c7; --lcd-strip:#ead6ef;
+}
+:root[data-skin=black-lab] .dog-ear {filter:grayscale(1) sepia(.25) hue-rotate(175deg) brightness(.44) contrast(1.42) drop-shadow(2px 3px 2px #0d0a1660)}
+:root[data-skin=chocolate-lab] .dog-ear {filter:saturate(.72) hue-rotate(-13deg) brightness(.58) contrast(1.24) drop-shadow(2px 3px 2px #2f101862)}
+:root:is([data-skin=black-lab],[data-skin=chocolate-lab]) .muzzle {
+  background: radial-gradient(ellipse at 35% 23%,var(--shine),var(--coat) 74%);
+  box-shadow:inset 0 1px 1px #fff6ed65,0 2px 2px #1c142565;
+}
+:root:is([data-skin=black-lab],[data-skin=chocolate-lab]) .brow {background:var(--coat)}
+:root:is([data-skin=black-lab],[data-skin=chocolate-lab]) .smile {background:var(--edge)}
+:root:is([data-skin=black-lab],[data-skin=chocolate-lab]) .smile::before,
+:root:is([data-skin=black-lab],[data-skin=chocolate-lab]) .smile::after {border-color:var(--edge)}
+:root[data-skin=black-lab] .dog-nose {filter:grayscale(1) brightness(.8) contrast(1.14)}

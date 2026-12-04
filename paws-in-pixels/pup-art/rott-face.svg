@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 320 100">
+  <defs>
+    <radialGradient id="tan" cy=".17" r=".85">
+      <stop stop-color="#f1a956"/><stop offset=".65" stop-color="#b75a27"/><stop offset="1" stop-color="#793720"/>
+    </radialGradient>
+    <radialGradient id="chin" cy=".75">
+      <stop stop-color="#da833c"/><stop offset="1" stop-color="#833920"/>
+    </radialGradient>
+    <radialGradient id="snout" cy=".34" r=".68">
+      <stop stop-color="#60606b"/><stop offset=".68" stop-color="#302b30"/><stop offset="1" stop-color="#171319"/>
+    </radialGradient>
+    <linearGradient id="nose" x2=".1" y2="1">
+      <stop stop-color="#81828c"/><stop offset=".4" stop-color="#343440"/><stop offset="1" stop-color="#0c0b11"/>
+    </linearGradient>
+    <linearGradient id="eye" x2=".15" y2="1">
+      <stop stop-color="#25202a"/><stop offset=".58" stop-color="#552b1c"/><stop offset="1" stop-color="#cc7c39"/>
+    </linearGradient>
+    <g id="mask">
+      <path fill="url(#tan)" d="M47 21C47 8 77 3 82 13Q85 22 72 24L55 27Q47 27 47 21Z"/>
+      <path fill="#ffc077" d="M51 19Q56 10 76 12Q60 13 51 19"/>
+      <path fill="url(#tan)" d="M6 58C19 53 29 78 73 79Q50 96 25 91C13 88 0 68 6 58Z"/>
+      <ellipse cx="61" cy="55" rx="17" ry="17" fill="#55535a"/>
+      <ellipse cx="61" cy="52" rx="17.4" ry="18.4" fill="#100d12"/>
+      <circle cx="61" cy="53" r="14" fill="url(#eye)"/>
+      <circle cx="62" cy="50" r="11" fill="#100e14"/>
+    </g>
+    <g id="jowl">
+      <path fill="url(#tan)" d="M158 74C131 91 94 97 91 76Q91 54 116 40Q119 60 158 74Z"/>
+      <path fill="#ffd183" opacity=".5" d="M95 72Q96 55 115 45Q102 55 95 72"/>
+      <g fill="#77341c"><circle cx="108" cy="65" r="2.3"/><circle cx="121" cy="67" r="2.5"/><circle cx="113" cy="74" r="2.4"/></g>
+      <path fill="none" stroke="#21151a" stroke-width="4.7" stroke-linecap="round" d="M160 74Q115 99 101 81"/>
+    </g>
+    <g id="spark">
+      <circle cx="56" cy="46" r="4.3" fill="#fffdeb"/>
+      <circle cx="68" cy="57" r="1.8" fill="#ffe4ad"/>
+    </g>
+  </defs>
+  <use xlink:href="#mask"/><use xlink:href="#mask" transform="translate(320) scale(-1 1)"/>
+  <use xlink:href="#spark"/><use xlink:href="#spark" x="198"/>
+  <ellipse cx="160" cy="75" rx="48" ry="20" fill="url(#chin)" stroke="#20171a" stroke-width="2"/>
+  <path fill="url(#snout)" d="M160 76Q83 113 87 72Q96 23 160 23Q224 23 233 72Q237 113 160 76"/>
+  <use xlink:href="#jowl"/><use xlink:href="#jowl" transform="translate(320) scale(-1 1)"/>
+  <path stroke="#171217" stroke-width="4" d="M160 74V58"/>
+  <path fill="url(#nose)" stroke="#151319" stroke-width="2.6" d="M142 28Q160 26 178 28C204 30 186 64 160 64C134 64 116 30 142 28Z"/>
+  <path fill="#100f14" d="M134 47Q142 39 148 50Q146 57 139 52M186 47Q178 39 172 50Q174 57 181 52"/>
+  <path fill="#c7c6ce" d="M139 35Q144 31 164 32Q159 35 143 37Q137 38 139 35Z"/>
+</svg>
