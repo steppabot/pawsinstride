@@ -4236,6 +4236,23 @@ html {
     transition: transform 0.75s ease;
 }
 
+/* The Meet & Greet buttons (every orange button that goes to the
+   sign-up page) shine on their own every few seconds, so people
+   notice them without touching them. */
+.cta-button.primary[href="/portal/signup.html"]::before {
+    animation: ctaShine 4s ease-in-out 1.2s infinite;
+}
+
+@keyframes ctaShine {
+    0% {
+        transform: translateX(-160%) skewX(-20deg);
+    }
+    22%,
+    100% {
+        transform: translateX(320%) skewX(-20deg);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .cta-button.primary::before,
     .fresh-food-btn::before {
