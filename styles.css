@@ -8369,3 +8369,123 @@ html {
         text-wrap: balance;
     }
 }
+
+/* =========================================================
+   FOOTER: DARK NAVY
+   One color for the whole footer, so it reads as one piece and
+   clearly ends the page. The Bible verse sits on a slightly
+   lighter navy band. Client Login is solid orange.
+   Leave this at the very bottom so it wins over the white footer.
+   ========================================================= */
+.site-footer-v2 {
+    background:
+        radial-gradient(circle at 93% 0%, rgba(71, 206, 230, 0.07) 0, rgba(71, 206, 230, 0.07) 74px, transparent 75px),
+        radial-gradient(circle at 5% 100%, rgba(71, 206, 230, 0.08) 0, rgba(71, 206, 230, 0.08) 105px, transparent 106px),
+        linear-gradient(180deg, #1e3548 0%, #142838 100%);
+    box-shadow: none;
+}
+
+.site-footer-v2-brand p,
+.site-footer-v2-bottom {
+    color: rgba(255, 255, 255, 0.72);
+}
+
+.site-footer-v2-socials a {
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    box-shadow: none;
+}
+
+.site-footer-v2-socials a:hover {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(127, 211, 255, 0.55);
+    color: #7fd3ff;
+    box-shadow: none;
+}
+
+.site-footer-v2-socials a:nth-child(2):hover {
+    color: #f7b955;
+}
+
+.site-footer-v2-col h3 {
+    color: #f5a94a;
+}
+
+.site-footer-v2-col > a:not(.site-header-v2-register):not(.site-header-v2-login):not(.site-footer-v2-phone) {
+    color: #ffffff;
+}
+
+.site-footer-v2-col > a:not(.site-header-v2-register):not(.site-header-v2-login):not(.site-footer-v2-phone):hover {
+    color: #7fd3ff;
+}
+
+.site-footer-v2-phone {
+    color: #ffffff;
+}
+
+.site-footer-v2-phone:hover {
+    color: #7fd3ff;
+}
+
+/* Client Login: solid orange, so it stands out from the navy */
+.site-footer-v2-cta .site-header-v2-login {
+    background: linear-gradient(135deg, #f7b955 0%, #ef8f24 100%);
+    color: #ffffff;
+    border-color: transparent;
+}
+
+.site-footer-v2-cta .site-header-v2-login:hover {
+    background: linear-gradient(135deg, #f3aa4c 0%, #e5801a 100%);
+    box-shadow: 0 9px 22px rgba(239, 143, 36, 0.28);
+}
+
+/* The verse: its own lighter band, edge to edge */
+.pis-faith {
+    width: 100%;
+    padding: 28px 20px 30px;
+    background: rgba(255, 255, 255, 0.05);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.pis-faith-verse {
+    color: #f5a94a;
+}
+
+.pis-faith-verse p {
+    color: #ffffff;
+}
+
+.site-footer-v2-bottom {
+    border-top: 0;
+}
+
+@media (max-width: 900px) {
+    .pis-faith {
+        width: 100%;
+    }
+
+    .site-footer-v2-col,
+    .site-footer-v2-cta,
+    .site-footer-v2-col h3.site-footer-v2-subhead {
+        border-top-color: rgba(255, 255, 255, 0.12);
+    }
+
+    /* Service area chips */
+    .site-footer-v2 .site-footer-v2-col:has(.site-footer-v2-subhead) > a:not(.site-header-v2-register):not(.site-header-v2-login) {
+        background-color: rgba(255, 255, 255, 0.06);
+        border-color: rgba(255, 255, 255, 0.2);
+        box-shadow: none;
+    }
+
+    .site-footer-v2 .site-footer-v2-col:has(.site-footer-v2-subhead) > a:not(.site-header-v2-register):not(.site-header-v2-login):hover {
+        border-color: rgba(127, 211, 255, 0.6);
+        color: #7fd3ff;
+    }
+
+    /* The resource links are not chips: no box behind them */
+    .site-footer-v2 .site-footer-v2-col > .site-footer-v2-subhead ~ a:not(.site-header-v2-register):not(.site-header-v2-login) {
+        background-color: transparent;
+    }
+}
