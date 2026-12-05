@@ -1,6 +1,7 @@
 /* Paws in Stride: Time Off (owner only). Load AFTER admin.js and time-off.js.
    - More → Business Tools → Time Off: every day or time off, each with an on/off switch.
-   - Add / Edit Time Off: All Day or From / To, Certain Dates or Every Week (until a date or
+   - Add / Edit Time Off: All Day, Time Slots (the booking windows, pick as many as you like) or a
+     Custom From / To, Certain Dates or Every Week (until a date or
      until you turn it off), what shows Full (walks and drop-ins, Meet & Greets, sitting,
      boarding), the clients who can still book, and a note only you see. A heads-up says how
      many visits are already booked in that time: they stay on the schedule.
@@ -17,6 +18,14 @@
     const NAMES = { walks: 'Walks & Drop-Ins', meet_greet: 'Meet & Greets', sitting: 'Pet Sitting', boarding: 'Boarding' };
     const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     const DAY_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    // the windows clients book in (portal.js TIME_WINDOWS), in minutes after midnight
+    const SLOTS = [[420, 600], [600, 720], [720, 840], [840, 960], [960, 1080], [1080, 1200], [1200, 1320]];
+    const slotText = ([a, b]) => T.span(a, b).replace(/:00/g, '');
+    // the slots a From / To covers exactly (7:00 AM - 2:00 PM → the first three), else null
+    function slotsOf(from, to) {
+        const i = SLOTS.findIndex(x => x[0] === from), j = SLOTS.findIndex(x => x[1] === to);
+        return i >= 0 && j >= i ? SLOTS.map((x, k) => k).filter(k => k >= i && k <= j) : null;
+    }
 
     let rules = [];
     let state = 'idle';            // idle | loading | ready | missing | error
@@ -304,11 +313,13 @@
     function blank(date) {
         const d = date || today();
         return { id: null, repeat_weekly: false, start_date: d, end_date: d, weekdays: [0, 1, 2, 3, 4, 5, 6], all_day: true,
-            from: 8 * 60, to: 12 * 60, services: [...ALL], allowed_clients: [], note: '', active: true, endsOn: false };
+            from: 8 * 60, to: 12 * 60, times: 'slots', slots: [], services: [...ALL], allowed_clients: [], note: '', active: true, endsOn: false };
     }
     function fromRule(r) {
+        const from = r.all_day ? 8 * 60 : T.minutes(r.start_time), to = r.all_day ? 12 * 60 : (T.minutes(r.end_time) || 1440);
+        const slots = r.all_day ? [] : slotsOf(from, to);
         return { id: r.id, repeat_weekly: r.repeat_weekly, start_date: r.start_date, end_date: r.end_date || (r.repeat_weekly ? '' : r.start_date),
-            weekdays: [...r.weekdays], all_day: r.all_day, from: r.all_day ? 8 * 60 : T.minutes(r.start_time), to: r.all_day ? 12 * 60 : T.minutes(r.end_time),
+            weekdays: [...r.weekdays], all_day: r.all_day, from, to, times: r.all_day || slots ? 'slots' : 'custom', slots: slots || [],
             services: [...r.services], allowed_clients: [...r.allowed_clients], note: r.note, active: r.active, endsOn: Boolean(r.repeat_weekly && r.end_date) };
     }
     function openSheet(rule, presetDate) {
@@ -359,7 +370,19 @@
             <div class="pto-group">
                 <div class="pto-row pto-switchrow"><span>All Day</span>
                     <label class="pto-switch"><input type="checkbox" data-pto-field="all_day" ${d.all_day ? 'checked' : ''} aria-label="All day"><span></span></label></div>
-                ${d.all_day ? '' : row('From', T.clock(d.from), 'data-pto-pick="from"') + row('To', d.to >= 1440 ? '12:00 AM' : T.clock(d.to), 'data-pto-pick="to"')}
+                ${d.all_day ? '' : `
+                    <div class="pto-row pto-endsrow pto-timesrow"><span>Times</span>
+                        <div class="pto-mini" role="group" aria-label="Times">
+                            <button type="button" data-pto-times="slots" aria-pressed="${d.times !== 'custom'}">Time Slots</button>
+                            <button type="button" data-pto-times="custom" aria-pressed="${d.times === 'custom'}">Custom</button>
+                        </div></div>
+                    ${d.times === 'custom' ? row('From', T.clock(d.from), 'data-pto-pick="from"') + row('To', d.to >= 1440 ? '12:00 AM' : T.clock(d.to), 'data-pto-pick="to"') : `
+                    <div class="pto-slotbox">
+                        <div class="pto-slots" role="group" aria-label="Time slots">
+                            ${SLOTS.map((x, k) => `<button type="button" data-pto-slot="${k}" aria-pressed="${d.slots.includes(k)}">${d.slots.includes(k) ? svg(ICON.check, 16, 2.8) : ''}<span>${esc(slotText(x))}</span></button>`).join('')}
+                        </div>
+                        <p class="pto-slothelp">Pick as many as you need. Each one shows as Full.</p>
+                    </div>`}`}
             </div>
             <div class="pto-group">
                 <div class="pto-seg" role="group" aria-label="Which days">
@@ -396,15 +419,30 @@
         body.scrollTop = scroll;
         headsUp();
     }
+    // the times the sheet blocks: all day, one From / To, or each run of picked slots (4-6 + 6-8 = 4-8 PM)
+    function ranges(d) {
+        if (d.all_day) return [[0, 1440]];
+        if (d.times === 'custom') return [[d.from, d.to]];
+        const out = [];
+        [...new Set(d.slots)].sort((a, b) => a - b).forEach(k => {
+            const [a, b] = SLOTS[k];
+            const last = out[out.length - 1];
+            if (last && last[1] === a) last[1] = b; else out.push([a, b]);
+        });
+        return out;
+    }
     // how many visits already sit in this time off (they stay booked)
-    function asRule(d) {
+    function asRule(d, range) {
+        const [from, to] = range || ranges(d)[0] || [d.from, d.to];
         return { repeat_weekly: d.repeat_weekly, start_date: d.start_date, end_date: d.repeat_weekly ? (d.endsOn ? d.end_date : null) : d.end_date,
-            weekdays: d.weekdays, all_day: d.all_day, start_time: hm(d.from), end_time: d.to >= 1440 ? '24:00' : hm(d.to),
+            weekdays: d.weekdays, all_day: d.all_day, start_time: hm(from), end_time: to >= 1440 ? '24:00' : hm(to),
             services: d.all_day ? d.services : d.services.filter(s => s !== 'boarding'), active: true };
     }
     function bookedInside(d) {
         if (!d.start_date) return 0;
-        const rule = asRule(d);
+        const all = ranges(d).map(r => asRule(d, r));
+        if (!all.length) return 0;
+        const rule = all[0];
         const from = today() > rule.start_date ? today() : rule.start_date;
         const until = rule.end_date || T.addDays(from, 180);
         const allowed = new Set(d.allowed_clients);
@@ -419,7 +457,7 @@
             const w = T.parseWindow(v.time_window);
             const start = w ? w.from : T.minutes(v.start_time) ?? T.clockMinutes(v.time_window);
             const end = w ? (w.to > w.from ? w.to : 1440) : start != null ? start + 30 : null;
-            if (T.ruleHits(rule, date, svc, start, end)) n++;
+            if (all.some(r => T.ruleHits(r, date, svc, start, end))) n++;
         }
         return n;
     }
@@ -485,6 +523,25 @@
             drawSheet();
             return;
         }
+        const times = t.closest('[data-pto-times]');
+        if (times) {
+            const custom = times.dataset.ptoTimes === 'custom';
+            if (custom && draft.times !== 'custom' && draft.slots.length) {
+                const r = ranges({ ...draft, times: 'slots' });
+                draft.from = r[0][0]; draft.to = r[r.length - 1][1];
+            }
+            if (!custom && draft.times === 'custom') draft.slots = slotsOf(draft.from, draft.to) || draft.slots;
+            draft.times = custom ? 'custom' : 'slots';
+            drawSheet();
+            return;
+        }
+        const slot = t.closest('[data-pto-slot]');
+        if (slot) {
+            const k = Number(slot.dataset.ptoSlot);
+            draft.slots = draft.slots.includes(k) ? draft.slots.filter(x => x !== k) : [...draft.slots, k].sort((a, b) => a - b);
+            drawSheet();
+            return;
+        }
         const pick = t.closest('[data-pto-pick]');
         if (pick) { openTimes(pick.dataset.ptoPick); return; }
         if (t.closest('[data-pto-clients]')) { openClients(); return; }
@@ -496,7 +553,8 @@
     function problem(d) {
         const services = d.all_day ? d.services : d.services.filter(s => s !== 'boarding');
         if (!services.length) return { at: '.pto-chips', text: 'Pick at least one thing to show as Full.' };
-        if (!d.all_day && d.to <= d.from) return { at: '[data-pto-pick="to"]', text: 'The end time needs to be after the start time.' };
+        if (!d.all_day && d.times !== 'custom' && !d.slots.length) return { at: '.pto-slots', text: 'Pick at least one time slot.' };
+        if (!d.all_day && d.times === 'custom' && d.to <= d.from) return { at: '[data-pto-pick="to"]', text: 'The end time needs to be after the start time.' };
         if (!d.start_date) return { at: '[data-pto-field="start_date"]', text: 'Pick the first day.' };
         if (d.repeat_weekly && !d.weekdays.length) return { at: '.pto-days', text: 'Pick at least one day of the week.' };
         const end = d.repeat_weekly ? (d.endsOn ? d.end_date : null) : d.end_date;
@@ -508,7 +566,7 @@
     function showProblem(issue) {
         const sheet = document.querySelector('#pto-sheet .pto-sheetbody');
         const box = sheet?.querySelector(issue.at);
-        const target = box?.closest('.pto-row, .pto-days, .pto-chips') || box;
+        const target = box?.closest('.pto-row, .pto-days, .pto-chips, .pto-slots') || box;
         if (target && window.PisFormErrors?.show) {
             const note = window.PisFormErrors.show(target.matches('input') ? target : target, issue.text);
             note?.scrollIntoView?.({ block: 'center' });
@@ -521,32 +579,43 @@
         const d = draft;
         const issue = problem(d);
         if (issue) { showProblem(issue); return; }
-        const rule = asRule(d);
-        const payload = {
-            repeat_weekly: rule.repeat_weekly, start_date: rule.start_date, end_date: rule.end_date,
-            weekdays: rule.repeat_weekly ? [...new Set(d.weekdays)].sort() : [0, 1, 2, 3, 4, 5, 6],
-            all_day: rule.all_day, start_time: rule.all_day ? null : rule.start_time, end_time: rule.all_day ? null : rule.end_time,
-            services: ALL.filter(s => rule.services.includes(s)), allowed_clients: [...new Set(d.allowed_clients)],
-            note: d.note.trim().slice(0, 80), active: true
-        };
+        const payloads = ranges(d).map(range => {
+            const rule = asRule(d, range);
+            return {
+                repeat_weekly: rule.repeat_weekly, start_date: rule.start_date, end_date: rule.end_date,
+                weekdays: rule.repeat_weekly ? [...new Set(d.weekdays)].sort() : [0, 1, 2, 3, 4, 5, 6],
+                all_day: rule.all_day, start_time: rule.all_day ? null : rule.start_time, end_time: rule.all_day ? null : rule.end_time,
+                services: ALL.filter(s => rule.services.includes(s)), allowed_clients: [...new Set(d.allowed_clients)],
+                note: d.note.trim().slice(0, 80), active: true
+            };
+        });
         busy = true;
         const button = document.querySelector('#pto-sheet [data-pto-save]');
         if (button) { button.disabled = true; button.textContent = 'Saving…'; }
+        const keep = row => { const saved = clean(row); const i = rules.findIndex(r => String(r.id) === String(saved.id)); if (i >= 0) rules[i] = saved; else rules.push(saved); };
         try {
-            const query = d.id ? supabaseClient.from(TABLE).update(payload).eq('id', d.id) : supabaseClient.from(TABLE).insert(payload);
-            const { data, error } = await query.select('*').maybeSingle();
-            if (error) throw error;
-            if (!data) throw new Error('Only the owner account can change time off.');
-            const saved = clean(data);
-            const i = rules.findIndex(r => String(r.id) === String(saved.id));
-            if (i >= 0) rules[i] = saved; else rules.push(saved);
+            if (d.id) {
+                const { data, error } = await supabaseClient.from(TABLE).update(payloads[0]).eq('id', d.id).select('*').maybeSingle();
+                if (error) throw error;
+                if (!data) throw new Error('Only the owner account can change time off.');
+                keep(data);
+                d.id = null;          // if the extra slots below fail, saving again adds them (not over this one)
+                payloads.shift();
+            }
+            if (payloads.length) {
+                const { data, error } = await supabaseClient.from(TABLE).insert(payloads).select('*');
+                if (error) throw error;
+                const rows = Array.isArray(data) ? data : data ? [data] : [];
+                if (rows.length !== payloads.length) throw new Error('Only the owner account can change time off.');
+                rows.forEach(keep);
+            }
             state = 'ready';
             busy = false;
             closeSheet();
             drawPage();
             updateCard();
             paintSchedule(true);
-            toast('Saved. Clients see this time as Full.');
+            toast(ranges(d).length > 1 ? 'Saved. Clients see these times as Full.' : 'Saved. Clients see this time as Full.');
         } catch (error) {
             console.error('Time off save:', error);
             busy = false;
@@ -762,10 +831,10 @@
     .pto-head p { margin: 1px 0 0; font-size: 13.5px; line-height: 18px; font-weight: 600; color: #5b6b80; }
     .pto-iconbtn { all: unset; flex: 0 0 44px; width: 44px; height: 44px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: 1px solid #c9d9ea; border-radius: 14px; background: #fff; color: #1b6fb3; cursor: pointer; }
     .pto-iconbtn:focus-visible, .pto-add:focus-visible, .pto-cardbtn:focus-visible, .pto-row:focus-visible, .pto-seg button:focus-visible, .pto-days button:focus-visible, .pto-chips button:focus-visible, .pto-mini button:focus-visible { outline: 3px solid rgba(31, 116, 190, .4); outline-offset: 2px; }
-    .pto-body > *, .pto-sheetbody > * { flex-shrink: 0; }
+    .pto-body > *, .pto-sheetbody > * { flex-shrink: 0 !important; }
     .pto-cardwords > *, .pto-daywords > * { min-width: 0; max-width: 100%; overflow: hidden; }
     .pto-body { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 16px 16px calc(env(safe-area-inset-bottom, 0px) + 24px); display: flex; flex-direction: column; gap: 10px; }
-    .pto-add { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 8px; height: 52px; border-radius: 14px; background: linear-gradient(135deg, #1f74be, #17609f); color: #fff; font-size: 17px; font-weight: 800; cursor: pointer; box-shadow: 0 6px 14px rgba(31, 116, 190, .25); }
+    .pto-add { all: unset; box-sizing: border-box; display: flex; flex: 0 0 auto; align-items: center; justify-content: center; gap: 8px; height: 52px; min-height: 52px; border-radius: 14px; background: linear-gradient(135deg, #1f74be, #17609f); color: #fff; font-size: 17px; font-weight: 800; cursor: pointer; box-shadow: 0 6px 14px rgba(31, 116, 190, .25); }
     .pto-label { margin: 10px 4px 0; font-size: 11.5px; line-height: 16px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #5b6b80; }
     .pto-card { display: flex; align-items: flex-start; gap: 10px; padding: 14px 14px 14px 12px; background: #fff; border: 1px solid #dce5ef; border-radius: 18px; box-shadow: 0 6px 18px rgba(19, 35, 58, .05); }
     .pto-card.is-off .pto-cardwords, .pto-card.is-off .pto-cardicon { opacity: .55; }
@@ -830,6 +899,13 @@
     .pto-days button { all: unset; box-sizing: border-box; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; border: 1px solid #c9d9ea; background: #fff; color: #3a5068; font-size: 15px; font-weight: 800; cursor: pointer; }
     .pto-days button[aria-pressed="true"] { border-color: transparent; background: #1f74be; color: #fff; }
     .pto-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pto-timesrow { cursor: default; }
+    .pto-slotbox { padding: 10px 12px 12px; }
+    .pto-slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .pto-slots button { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 0 8px; border-radius: 12px; border: 1px solid #c9d9ea; background: #fff; color: #3a5068; font-size: 15px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .pto-slots button[aria-pressed="true"] { border-color: transparent; background: #1f74be; color: #fff; }
+    .pto-slots button:focus-visible { outline: 3px solid rgba(31, 116, 190, .4); outline-offset: 2px; }
+    .pto-slothelp { margin: 10px 2px 0; font-size: 12.5px; line-height: 17px; font-weight: 600; color: #627184; }
     .pto-chips button { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border-radius: 12px; border: 1px solid #c9d9ea; background: #fff; color: #3a5068; font-size: 14.5px; font-weight: 800; cursor: pointer; white-space: nowrap; }
     .pto-chips button[aria-pressed="true"] { border-color: #1f74be; background: #e6f1fc; color: #155a96; }
     .pto-help { margin: -4px 4px 0; font-size: 12.5px; line-height: 17px; font-weight: 600; color: #627184; }
